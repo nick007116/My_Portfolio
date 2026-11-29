@@ -221,11 +221,9 @@
     session.firstBootDone = true;
 
     let skip;
-    let interacted = false;
     const skipped = new Promise((r) => (skip = r));
     const onSkip = (e) => {
       if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-      interacted = true;
       skip();
     };
     addEventListener('keydown', onSkip);
@@ -236,27 +234,13 @@
     preload([ME.avatar, 'assets/img/logo-48.webp', ...DESKTOP_ITEMS.map((d) => XP.icon(iconOf(d), 32))]);
     avifReady.then(() => preload([wallpaperUrl(store.get('wallpaper', 'bliss'))]));
     sound.prefetch(session.loggedOnBefore ? 'logon' : 'startup');
-
-    // Browsers only allow sound after the visitor clicks, taps or presses a key.
-    // While that hasn't happened, the boot screen says so; a click skips the
-    // rest of the boot and the startup sound plays with "welcome".
-    const hint = $('.boot__hint', els.boot);
-    const soundOn = !sound.muted && sound.schemeName !== 'none';
-    const needsClick = soundOn && !(await Promise.race([sound.probeAutoplay(), sleep(350).then(() => false)])) && !sound.canPlay();
-    if (needsClick && !interacted) {
-      $('span', hint).textContent = `${isTouch() ? 'Tap' : 'Click'} anywhere to turn on sound`;
-      hint.hidden = false;
-      els.boot.classList.add('has-hint');
-    }
     await Promise.race([sleep(min), skipped]);
-    // Not clicked yet: give the visitor a moment longer to read it and click.
-    if (needsClick && !interacted) await Promise.race([sleep(1500), skipped]);
-    hint.hidden = true;
-    els.boot.classList.remove('has-hint');
 
     // The startup sound starts with "welcome", never after it: if it will be
-    // heard and hasn't finished downloading yet, the boot screen stays a moment
-    // longer (at most 2.5 s; after that "welcome" goes ahead without it).
+    // heard (the visitor has clicked, or the browser allows autoplay) and
+    // hasn't finished downloading yet, the boot screen stays a moment longer
+    // (at most 2.5 s; after that "welcome" goes ahead without it).
+    await sound.probeAutoplay(); // started with the page; long finished by now
     if (sound.canPlay()) await sound.ready(session.loggedOnBefore ? 'logon' : 'startup', 2500);
 
     removeEventListener('keydown', onSkip);
