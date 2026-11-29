@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XP base — design tokens (Luna Blue / Olive Green / Silver), window chrome,
+   XP base: design tokens (Luna Blue / Olive Green / Silver), window chrome,
    common controls, menus, message boxes, balloon tips and scrollbars.
    ========================================================================== */
 
@@ -19,7 +19,7 @@
   --field-border: #7f9db9;
   --link: #0645c8;
 
-  /* Luna — Blue (default) */
+  /* Luna Blue (default) */
   --title-active: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%, #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
   --title-inactive: linear-gradient(180deg, #7697e7 0%, #7e9ee3 3%, #94afe8 6%, #97b4e9 8%, #82a5e4 14%, #7c9fe2 17%, #7996de 25%, #7b99e1 56%, #82a9e9 81%, #80a5e7 89%, #7b96e1 94%, #7a93df 97%, #abbae3 100%);
   --title-text: #fff;

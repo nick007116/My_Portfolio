@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Minefield — original tile, flag and mine artwork in the XP "Luna" idiom.
+   Minefield: original tile, flag and mine artwork in the XP "Luna" idiom.
    Builds on the tokens in xp.css (--face, --font-ui, --field-border,
    --highlight). Every class is namespaced with `mf-`.
    ========================================================================== */
@@ -225,7 +225,7 @@
   background: var(--mf-svg-wrong) center / calc(var(--mf-cell) * 0.8) no-repeat, var(--mf-open);
 }
 
-/* Number palette — every colour clears 4.5:1 on the open-tile background. */
+/* Number palette: every colour clears 4.5:1 on the open-tile background. */
 .mf-n1 { color: #2257c9; }
 .mf-n2 { color: #26702b; }
 .mf-n3 { color: #b03a0a; }

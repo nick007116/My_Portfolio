@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Shell — boot, welcome / log on, desktop, taskbar, start menu, power
+   Shell: boot, welcome / log on, desktop, taskbar, start menu, power
    dialogs, blue screen and screen saver.
    ========================================================================== */
 
@@ -591,7 +591,7 @@
 }
 
 /* Windows XP draws "start" in Franklin Gothic Medium Italic (it ships with Windows).
-   Never add font-weight: bold here — the browser would fake-bold it. */
+   Never add font-weight: bold here; the browser would fake-bold it. */
 .start-button span {
   font: italic 21px/1 "Franklin Gothic Medium", "Franklin Gothic", Tahoma, sans-serif;
   letter-spacing: 0.3px;

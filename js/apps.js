@@ -1,5 +1,5 @@
 /*!
- * Apps — Explorer, About Me, Project / file Properties, Add or Remove Programs
+ * Apps: Explorer, About Me, Project / file Properties, Add or Remove Programs
  * (skills), Notepad, Command Prompt, New Message, Résumé and picture viewers,
  * Control Panel applets, Run, Help and Support, Calculator, Search, and the
  * lazy-loaded game stubs.
@@ -508,8 +508,8 @@
         renderPane();
         renderStatus();
       }
-      /** `reveal` scrolls the item into view — for keyboard moves only: scrolling
-          under the mouse between the two clicks of a double-click would break it. */
+      /** `reveal` scrolls the item into view, for keyboard moves only (scrolling
+          under the mouse between the two clicks of a double-click would break it). */
       function select(k, reveal = false) {
         selection = new Set([k]);
         focused = k;
@@ -981,7 +981,7 @@
             featured.map((p) =>
               h(
                 'button',
-                { class: 'about__project', type: 'button', onClick: () => openProject(p), title: `${p.name} — open details` },
+                { class: 'about__project', type: 'button', onClick: () => openProject(p), title: `Open details for ${p.name}` },
                 h('span', { class: 'about__project-head' }, XP.iconImg(p.icon, 32), h('span', null, h('strong', null, p.name), h('small', null, p.category.replace(/s$/, '')))),
                 h('span', { class: 'about__project-text' }, p.summary),
                 h('span', { class: 'tags' }, p.tech.map((t) => h('span', { class: 'tag' }, t)))
@@ -1017,7 +1017,7 @@
           { label: 'Help', items: [{ label: 'Help and Support Center', icon: 'help', action: () => apps.open('help') }] },
         ]),
         h('div', { class: 'about' }, side, doc),
-        statusbar([{ text: `${ME.fullName} — ${ME.role}`, grow: true }, { text: ME.status }]).el
+        statusbar([{ text: `${ME.fullName}, ${ME.role}`, grow: true }, { text: ME.status }]).el
       );
     },
   });
@@ -1893,7 +1893,7 @@
         about: () => {
           print('');
           print(ME.fullName.toUpperCase());
-          print(`${ME.role} — ${ME.tagline}`);
+          print(`${ME.role} · ${ME.tagline}`);
           print('');
           ME.about[0].paragraphs.forEach((p) => print(p));
           print('');
@@ -2090,7 +2090,7 @@
             { label: phone.handle, icon: 'phone', action: () => shell.openUrl(phone.url) },
           ],
         },
-        { title: 'Find Me Online', links: online.map((s) => ({ label: `${s.label} — ${s.handle}`, icon: s.icon, action: () => shell.openUrl(s.url) })) },
+        { title: 'Find Me Online', links: online.map((s) => ({ label: `${s.label}: ${s.handle}`, icon: s.icon, action: () => shell.openUrl(s.url) })) },
       ]);
 
       win.body.append(
@@ -2180,12 +2180,12 @@
       win.body.append(
         h('div', { class: 'app-toolbar', role: 'toolbar', 'aria-label': 'Résumé toolbar' }, tbBtn('floppy', 'Download', shell.downloadResume, { small: true }), tbBtn('ie', 'Open in New Tab', openTab, { small: true }), tbSep(), tbBtn('new-mail', 'Contact Me', () => apps.open('mail'), { small: true })),
         embed
-          ? h('iframe', { class: 'pdf__frame', src: ME.resume + '#view=FitH', title: `${ME.fullName} — résumé` })
+          ? h('iframe', { class: 'pdf__frame', src: ME.resume + '#view=FitH', title: `${ME.fullName}'s résumé` })
           : h(
               'div',
               { class: 'pdf__fallback' },
               h('img', { src: 'assets/icons/pdf.svg', alt: '' }),
-              h('strong', null, `${ME.fullName} — Résumé`),
+              h('strong', null, `${ME.fullName}'s Résumé`),
               h('p', null, 'This device opens PDFs in its own viewer.'),
               h('div', { class: 'props__links' }, ui.button('Open résumé', { class: 'is-default', onClick: openTab }), ui.button('Download', { onClick: shell.downloadResume }))
             )

@@ -1,5 +1,5 @@
 /**
- * Production build — `npm run build` (Vercel runs it on every deploy; see vercel.json).
+ * Production build: `npm run build` (Vercel runs it on every deploy; see vercel.json).
  *
  * Writes dist/, the only folder that is deployed. The source files are never
  * changed, so the site still runs unbuilt (open index.html or any static server)
@@ -11,7 +11,7 @@
  *  - _app/: minified JS and CSS with a content hash in each name, so browsers
  *    and Vercel's CDN can cache them forever (vercel.json).
  *  - assets/, favicon.png, resume.pdf, og.jpg: copied as they are.
- *  - sw.js: the service worker (tools/sw.js) with this build's file hashes —
+ *  - sw.js: the service worker (tools/sw.js) with this build's file hashes, so
  *    repeat visits load from the visitor's own cache.
  */
 import { transform } from 'esbuild';

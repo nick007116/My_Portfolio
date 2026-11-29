@@ -1,7 +1,7 @@
 /*!
  * Portfolio content + the virtual file system behind My Computer / Explorer.
  *
- * To update the portfolio, edit the ME object below — every window (About Me,
+ * To update the portfolio, edit the ME object below; every window (About Me,
  * My Projects, Add or Remove Programs, Contact Me, Command Prompt…)
  * reads from it. Project `links` are optional: add { label, url } entries and
  * they show up as buttons in the project's Properties window.
@@ -37,7 +37,7 @@
       {
         title: 'My Experience So Far',
         paragraphs: [
-          "During my studies, I didn't just hit the books – I built stuff! I completed over 10+ personal projects, diving deep into the practical side of development.",
+          "During my studies, I didn't just hit the books, I built stuff! I completed over 10+ personal projects, diving deep into the practical side of development.",
           'This hands-on work gave me experience in web development, mobile app creation, and even exploring the world of AI. I enjoy tackling challenges and turning ideas into working code.',
         ],
       },

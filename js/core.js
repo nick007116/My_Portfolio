@@ -1,5 +1,5 @@
 /*!
- * XP core — utilities, storage, event bus, sound synth, window manager, menus,
+ * XP core: utilities, storage, event bus, sound synth, window manager, menus,
  * message boxes, balloon tips, secrets tracker and the app registry.
  *
  * Everything hangs off `window.XP`. Plain ES2020, no dependencies, no build step,
@@ -132,7 +132,7 @@
     return !!(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '')));
   };
 
-  /** Absolute URL — needed when a URL travels through a CSS custom property (masks). */
+  /** Absolute URL, needed when a URL travels through a CSS custom property (masks). */
   const absUrl = (u) => new URL(u, document.baseURI).href;
 
   const util = { $, $$, h, frag, append, clamp, sleep, escapeHTML, absUrl, slowConnection, loadScript, loadCSS, reducedMotion, isTouch, isCompact, busy, formatTime, formatLongDate };
@@ -152,7 +152,7 @@
       try {
         localStorage.setItem('xp:' + key, JSON.stringify(value));
       } catch {
-        /* private mode / quota — settings just won't persist */
+        /* private mode / quota: settings just won't persist */
       }
     },
     remove(key) {
@@ -289,7 +289,7 @@
       return new Promise((resolve, reject) => decoder.decodeAudioData(data, resolve, reject));
     }
 
-    /** Where the sound actually starts — skips MP3 encoder padding so clicks are instant. */
+    /** Where the sound actually starts: skips MP3 encoder padding so clicks are instant. */
     function leadIn(buffer) {
       const chans = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
       for (let i = 0; i < buffer.length; i++) {
@@ -344,7 +344,7 @@
       names.forEach(load);
     }
 
-    /** Once the desktop is idle, fetch the small everyday sounds — unless the connection is slow. */
+    /** Once the desktop is idle, fetch the small everyday sounds, unless the connection is slow. */
     function prefetchCommon() {
       if (quiet() || slowConnection()) return;
       const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
@@ -1428,9 +1428,13 @@
   let balloonEl = null;
   function balloon(o) {
     if (balloonEl) balloonEl.remove();
+    let closed = false;
     const close = () => {
+      if (closed) return;
+      closed = true;
       el.remove();
       if (balloonEl === el) balloonEl = null;
+      if (o.onClose) o.onClose();
     };
     const el = h(
       'div',
@@ -1498,7 +1502,7 @@
           sound.play('egg');
           balloon({
             title: `Secret found! (${api.count()} of ${api.total()})`,
-            text: def.name + (def.blurb ? ' — ' + def.blurb : ''),
+            text: def.name + (def.blurb ? ': ' + def.blurb : ''),
             icon: 'success',
             sound: false,
             onClick: () => apps.open('help', { page: 'secrets' }),

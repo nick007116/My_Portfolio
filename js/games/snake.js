@@ -1,5 +1,5 @@
 /*!
- * Snake — a classic-genre arcade game for the portfolio desktop.
+ * Snake: a classic-genre arcade game for the portfolio desktop.
  * Eat apples, grow, don't hit the walls or yourself. The snake speeds up as it
  * grows; golden apples are worth 5 points but only stay for a few seconds.
  *
@@ -115,7 +115,7 @@
           }
         }
         if (!g.apple) {
-          g.over = true; // board full — a perfect game
+          g.over = true; // board full: a perfect game
           ev.won = true;
           ev.over = true;
         }
@@ -512,7 +512,7 @@
         icon: 'info',
         parent: win,
         text: [
-          'Steer the snake to eat apples. Each apple adds 1 point and makes the snake longer — and a little faster.',
+          'Steer the snake to eat apples. Each apple adds 1 point and makes the snake longer, and a little faster.',
           'Every 6th apple, a golden apple appears for a few seconds. It is worth 5 points.',
           "Don't run into the walls or into yourself. Choose Game → Walls → Wrap Around to pass through the edges instead.",
           'Keys: arrow keys or W A S D to steer, P or Space to pause, F2 for a new game.',

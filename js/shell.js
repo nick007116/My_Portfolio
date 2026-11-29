@@ -1,5 +1,5 @@
 /*!
- * Shell — boot, welcome / log on, desktop icons, taskbar, start menu, tray,
+ * Shell: boot, welcome / log on, desktop icons, taskbar, start menu, tray,
  * power (stand by / turn off / restart / log off), blue screen, screen saver,
  * and the "shell execute" logic that opens files, folders, apps and links.
  *
@@ -125,7 +125,7 @@
   const isPortrait = (id, forcePortrait) => (forcePortrait ?? mqPortrait.matches) && PORTRAIT.has(id);
 
   /**
-   * Smallest wallpaper file that still looks sharp on this screen — and always
+   * Smallest wallpaper file that still looks sharp on this screen, and always
    * the small one on slow connections (1280px landscape / 720px portrait).
    */
   function wallpaperUrl(id, forcePortrait) {
@@ -303,7 +303,7 @@
 
   /**
    * A log-on chime the browser didn't allow yet plays on the visitor's first
-   * click or key press — as long as that comes soon after the desktop appears.
+   * click or key press, as long as that comes soon after the desktop appears.
    */
   function chimeOnFirstInput(name) {
     const until = Date.now() + 15000;
@@ -982,9 +982,52 @@
   /* --------------------------------------------------------------- tray */
 
   let trayReady = false;
+  /* ======================================================== full screen */
+
+  /**
+   * Full screen, like Internet Explorer's View > Full Screen (F11) on XP: the
+   * browser's tabs and address bar go away and the desktop fills the screen.
+   * Offered by a tray icon and the welcome balloon; Esc leaves it. Hidden where
+   * the browser doesn't allow it (Safari on iPhone).
+   */
+  const fullscreen = (() => {
+    const root = document.documentElement;
+    const supported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const call = (fn, ctx, ...args) => {
+      try {
+        const p = fn && fn.apply(ctx, args);
+        if (p && p.catch) p.catch(() => {});
+      } catch {
+        /* refused (no click to allow it, or blocked by the browser) */
+      }
+    };
+    const enter = () => call(root.requestFullscreen || root.webkitRequestFullscreen, root, { navigationUI: 'hide' });
+    const exit = () => call(document.exitFullscreen || document.webkitExitFullscreen, document);
+    for (const type of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(type, () => bus.emit('fullscreen', active()));
+    return { supported, active, enter, toggle: () => (active() ? exit() : enter()) };
+  })();
+
+  const trayButtons = {};
+
   function initTray() {
     if (trayReady) return; // the tray survives log off / log on
     trayReady = true;
+
+    if (fullscreen.supported) {
+      const fsBtn = (trayButtons.fullscreen = h('button', { class: 'tray__icon', type: 'button' }, h('img', { alt: '' })));
+      const updateFs = () => {
+        const on = fullscreen.active();
+        $('img', fsBtn).src = XP.icon(on ? 'assets/icons/fullscreen-exit.svg' : 'assets/icons/fullscreen.svg', 16);
+        fsBtn.title = on ? 'Exit Full Screen (Esc)' : 'Full Screen (F11)';
+        fsBtn.setAttribute('aria-label', fsBtn.title);
+        fsBtn.setAttribute('aria-pressed', String(on));
+      };
+      updateFs();
+      bus.on('fullscreen', updateFs);
+      fsBtn.addEventListener('click', fullscreen.toggle);
+    }
+
     const volBtn = h('button', { class: 'tray__icon', type: 'button' }, h('img', { alt: '' }));
     const updateVol = () => {
       $('img', volBtn).src = XP.icon(sound.muted ? 'mute' : 'volume', 16);
@@ -996,7 +1039,7 @@
     volBtn.addEventListener('click', () => volumePopup(volBtn));
     volBtn.addEventListener('dblclick', () => apps.open('sounds'));
 
-    const eggBtn = h('button', { class: 'tray__icon', type: 'button' }, XP.iconImg('tip', 16));
+    const eggBtn = (trayButtons.secrets = h('button', { class: 'tray__icon', type: 'button' }, XP.iconImg('tip', 16)));
     const updateEggs = () => {
       eggBtn.title = `Secrets found: ${eggs.count()} of ${eggs.total()}`;
       eggBtn.setAttribute('aria-label', eggBtn.title);
@@ -1005,7 +1048,7 @@
     bus.on('egg', updateEggs);
     eggBtn.addEventListener('click', () => apps.open('help', { page: 'secrets' }));
 
-    els.trayIcons.replaceChildren(eggBtn, volBtn);
+    els.trayIcons.replaceChildren(...[trayButtons.fullscreen, eggBtn, volBtn].filter(Boolean));
     els.clock.addEventListener('dblclick', () => apps.open('datetime'));
     tickClock();
   }
@@ -1539,7 +1582,7 @@
         });
       };
     } else if (mode === 'marquee') {
-      const text = `${ME.fullName} — ${ME.role} — ${ME.status} — ${ME.email}`;
+      const text = `${ME.fullName} · ${ME.role} · ${ME.status} · ${ME.email}`;
       let x = W();
       let y = H() / 2;
       step = () => {
@@ -1706,7 +1749,7 @@
     desktop.focusFirst();
     lastInput = Date.now();
     // A first visit opens About Me. Behind the curtain it opens straight away
-    // (silently — the log-on chime is playing); otherwise once the desktop has
+    // (silently, since the log-on chime is playing); otherwise once the desktop has
     // faded in and the browser is idle, so it never stutters.
     if (fresh && !params.get('open') && !store.get('visited', false)) {
       store.set('visited', true);
@@ -1733,7 +1776,7 @@
       chimeOnFirstInput(session.pendingChime);
       session.pendingChime = null;
     }
-    // ?open= only opens this portfolio's own windows and folders — never a web
+    // ?open= only opens this portfolio's own windows and folders, never a web
     // address, so nobody can craft a link that uses this site to send visitors elsewhere.
     const open = params.get('open');
     if (open) {
@@ -1747,22 +1790,51 @@
       if (egg) eggs.found(egg);
       else if (!sessionStorage.getItem('xp:welcomed')) {
         sessionStorage.setItem('xp:welcomed', '1');
-        balloon({
-          title: `Welcome to ${ME.fullName}'s portfolio`,
-          text: `Double-click an icon on the desktop to open it, or click start. ${eggs.total()} secrets are hidden on this computer — click here to see them.`,
-          icon: 'info',
-          timeout: 12000,
-          onClick: () => apps.open('help', { page: 'secrets' }),
-        });
+        welcomeBalloons();
       }
     }, 1600);
+  }
+
+  /**
+   * The first balloons of a visit, each pointing at the tray icon it belongs
+   * to: the welcome (with full screen, where the browser allows it), then the
+   * hidden secrets.
+   */
+  function welcomeBalloons() {
+    const verb = isTouch() ? 'Tap' : 'Click';
+    const howTo = isTouch() ? 'Tap an icon on the desktop to open it, or tap start.' : 'Double-click an icon on the desktop to open it, or click start.';
+    const title = `Welcome to ${ME.fullName}'s portfolio`;
+    const secretsText = `${eggs.total()} secrets are hidden on this computer. ${verb} here to see them.`;
+    const showSecrets = () => apps.open('help', { page: 'secrets' });
+
+    if (!fullscreen.supported || fullscreen.active()) {
+      balloon({ title, text: `${howTo} ${secretsText}`, icon: 'info', timeout: 12000, anchor: trayButtons.secrets, onClick: showSecrets });
+      return;
+    }
+    let off = () => {};
+    const offer = balloon({
+      title,
+      text: `${howTo} ${verb} here to view it in full screen.`,
+      icon: 'info',
+      timeout: 12000,
+      anchor: trayButtons.fullscreen,
+      onClick: fullscreen.enter,
+      onClose: () => {
+        off();
+        // After the screen has settled (entering full screen resizes everything).
+        setTimeout(() => {
+          if (session.desktopReady && !els.desktop.hidden) balloon({ title: 'Hidden secrets', text: secretsText, icon: 'tip', timeout: 10000, anchor: trayButtons.secrets, onClick: showSecrets });
+        }, 1200);
+      },
+    });
+    off = bus.on('fullscreen', () => offer.close()); // entered from the tray icon instead
   }
 
   /* ====================================================== back / forward */
 
   /**
-   * Browser Back — the mouse back button, a touchpad swipe, Alt+← or the
-   * browser's own button — steps back through the portfolio instead of leaving
+   * Browser Back (the mouse back button, a touchpad swipe, Alt+← or the
+   * browser's own button) steps back through the portfolio instead of leaving
    * it. Every window the visitor opens and every folder they move to in
    * Explorer adds one history entry; Back undoes the latest one (Explorer goes
    * to the previous folder, other windows close in reverse order). Once there

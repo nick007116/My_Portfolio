@@ -30,7 +30,7 @@ from the original WAVs in [`sources/sounds/`](../../sources/sounds) by `tools/bu
 Nothing is downloaded up front:
 
 - the Startup sound (48 KB) is fetched while the Welcome screen is showing;
-- the small everyday sounds (open, close, minimize, errors, clicks — about 40 KB) are fetched once
+- the small everyday sounds (open, close, minimize, errors, clicks: about 40 KB) are fetched once
   the desktop is idle, and skipped on Data Saver or 2G/3G connections;
 - log off, shutdown, recycle, tada and hardware sounds are fetched only when their dialog or
   action starts;

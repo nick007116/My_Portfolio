@@ -124,7 +124,7 @@ async function asset(request, path) {
 
 /**
  * On the first visit the page downloads things before this worker is running.
- * It sends their URLs once the worker is active so they're kept too — they
+ * It sends their URLs once the worker is active so they're kept too. They
  * come from the browser's HTTP cache, so nothing is downloaded twice.
  */
 self.addEventListener('message', (event) => {

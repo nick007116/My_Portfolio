@@ -1,12 +1,12 @@
 /*!
- * Minefield — a mine-clearing logic puzzle for the XP desktop.
+ * Minefield: a mine-clearing logic puzzle for the XP desktop.
  *
  * The rules, controls, board sizes and timers follow the classic game; the
  * name, artwork, sounds and code are original to this site.
  *
- *   1. Game logic — pure functions over a plain state object, no DOM. Runs
+ *   1. Game logic: pure functions over a plain state object, no DOM. Runs
  *      under Node for unit tests (exported via module.exports).
- *   2. The app — window, menubar, header, board, dialogs, input and sound,
+ *   2. The app: window, menubar, header, board, dialogs, input and sound,
  *      registered with XP.apps when loaded in the browser.
  */
 (function () {
@@ -47,7 +47,7 @@
 
   /**
    * New game state. Mines are laid immediately (uniformly at random, or from
-   * `cfg.layout` — an array of cell indices — for tests); the first reveal
+   * `cfg.layout`, an array of cell indices, for tests); the first reveal
    * relocates a mine if necessary, so the first click is always safe.
    */
   function createGame(cfg, rng = Math.random) {
@@ -766,7 +766,7 @@
     function onMouse(e) {
       if (e.type === 'pointerdown') {
         if (ptr.id !== null && ptr.id !== e.pointerId) return;
-        // pointerdown always means "first button from none" — drop any stale state.
+        // pointerdown always means "first button from none", so drop any stale state.
         ptr.id = e.pointerId;
         ptr.buttons = 0;
         ptr.chord = ptr.spent = false;
@@ -943,7 +943,7 @@
       e.preventDefault();
       if (document.activeElement !== board) board.focus({ preventScroll: true });
       if (!kbd) {
-        // First key only reveals where the cursor is — never act on an unseen tile.
+        // First key only reveals where the cursor is; never act on an unseen tile.
         setKbd(true);
         moveCursor(cur.r, cur.c);
         return;
