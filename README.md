@@ -115,7 +115,7 @@ the original WAVs in `sources/sounds/` by `python tools/build_sounds.py`. See
 | `vercel.json`, `package.json` | Vercel build settings and cache headers; esbuild (the minifier) is the only dependency, build-time only |
 | `og.jpg` | The picture shown when the link is shared (LinkedIn, WhatsApp, Slack…) |
 
-The large originals in `Windows XP Icons/`, `icons/` and `name*.png` are also only build inputs —
+The large originals in `Windows XP Icons/`, `icons/` and `name*.png` are also only build inputs;
 the site never loads them. To use another icon: add it to `ICONS` in `tools/build_assets.py` and run
 `python tools/build_assets.py`.
 
