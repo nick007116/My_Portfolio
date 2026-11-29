@@ -1,0 +1,1241 @@
+/* ==========================================================================
+   Shell — boot, welcome / log on, desktop, taskbar, start menu, power
+   dialogs, blue screen and screen saver.
+   ========================================================================== */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.noscript {
+  max-width: 560px;
+  margin: 15vh auto;
+  padding: 24px;
+  font: 14px/1.5 var(--font-ui);
+  color: #fff;
+}
+
+.noscript a {
+  color: #8fb6ff;
+}
+
+.xp-mark {
+  margin-left: 2px;
+  font-style: italic;
+  font-weight: bold;
+  color: #f7931e;
+  vertical-align: super;
+  font-size: 0.55em;
+  letter-spacing: -0.5px;
+}
+
+/* ------------------------------------------------------------------ boot */
+
+.boot {
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  cursor: none;
+  transition: opacity 0.35s ease;
+}
+
+.boot.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+  margin-top: -4vh;
+}
+
+.boot__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boot__logo {
+  width: 84px;
+  height: 84px;
+  margin-top: -18px;
+}
+
+.boot__wordmark {
+  display: flex;
+  flex-direction: column;
+  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  line-height: 1;
+}
+
+.boot__owner,
+.welcome__owner {
+  font: 13px Arial, sans-serif;
+  margin-left: 3px;
+}
+
+.boot__owner sup,
+.welcome__owner sup {
+  font-size: 0.6em;
+}
+
+.boot__name {
+  font: bold 50px/1 "Franklin Gothic Medium", Arial, Helvetica, sans-serif;
+  letter-spacing: -1px;
+}
+
+.boot__reg {
+  margin-left: 1px;
+  font-size: 0.24em;
+  font-weight: normal;
+  vertical-align: 2.4em;
+}
+
+.boot__edition {
+  align-self: flex-end;
+  margin-top: 2px;
+  margin-right: 34px;
+  font: 17px Arial, sans-serif;
+}
+
+.boot__bar {
+  position: relative;
+  width: 124px;
+  height: 18px;
+  padding: 2px;
+  overflow: hidden;
+  border: 2px solid #b2b2b2;
+  border-radius: 4px;
+}
+
+.boot__blocks {
+  display: flex;
+  gap: 2px;
+  height: 100%;
+  animation: boot-blocks 1.7s linear infinite;
+}
+
+.boot__blocks i {
+  width: 8px;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #2838c7 0%, #5979ef 40%, #869ef3 50%, #5979ef 60%, #2838c7 100%);
+}
+
+@keyframes boot-blocks {
+  from {
+    transform: translateX(-32px);
+  }
+  to {
+    transform: translateX(122px);
+  }
+}
+
+/* --------------------------------------------------------------- welcome */
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  background: #5a7edc;
+  font-family: var(--font-ui);
+}
+
+.welcome__band {
+  flex: none;
+  position: relative;
+  height: clamp(54px, 11vh, 88px);
+  background: #00309c;
+}
+
+.welcome__band--top::after,
+.welcome__band--bottom::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.welcome__band--top::after {
+  bottom: 0;
+  background: linear-gradient(90deg, #5a7edc 0%, #fff 32%, #b9ccf5 60%, #5a7edc 100%);
+}
+
+.welcome__band--bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 clamp(16px, 4vw, 48px);
+}
+
+.welcome__band--bottom::before {
+  top: 0;
+  background: linear-gradient(90deg, #00309c 0%, #f99736 38%, #f7c47e 50%, #00309c 100%);
+}
+
+.welcome__main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  align-items: center;
+  min-height: 0;
+  background: radial-gradient(circle at 6% 6%, #9bb8f2 0%, #7698e4 18%, #5a7edc 45%);
+}
+
+.welcome__left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 0 clamp(16px, 4vw, 48px);
+  text-align: right;
+}
+
+.welcome__brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.welcome__brand img {
+  width: 72px;
+  height: 72px;
+  margin-top: -14px;
+}
+
+.welcome__wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.welcome__name {
+  font: bold 40px/1 "Franklin Gothic Medium", Arial, Helvetica, sans-serif;
+  letter-spacing: -1px;
+}
+
+.welcome__prompt {
+  margin: 0;
+  font-size: 17px;
+}
+
+.welcome__divider {
+  align-self: stretch;
+  margin: 8vh 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 35%, rgba(255, 255, 255, 0.75) 65%, rgba(255, 255, 255, 0) 100%);
+}
+
+.welcome__right {
+  padding: 0 clamp(12px, 3vw, 40px);
+  max-height: 100%;
+  overflow: auto;
+}
+
+.welcome__users {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(360px, 100%);
+  padding: 7px;
+  text-align: left;
+  border: 0;
+  border-radius: 9px 0 0 9px;
+  background: transparent;
+  opacity: 0.86;
+  cursor: pointer;
+}
+
+/* .is-ready: after Log Off the only account is lit up, so it reads as the thing to click. */
+.user-tile:hover,
+.user-tile:focus-visible,
+.user-tile.is-ready,
+.user-tile.is-selected {
+  opacity: 1;
+}
+
+.user-tile.is-selected {
+  background: linear-gradient(90deg, #00309c 0%, rgba(0, 48, 156, 0.55) 55%, rgba(90, 126, 220, 0) 100%);
+}
+
+/* Like XP: keyboard focus lights the picture frame instead of drawing a dotted box. */
+.user-tile:focus-visible {
+  outline: none;
+}
+
+.user-tile__pic {
+  flex: none;
+  padding: 2px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.12s;
+}
+
+.user-tile:hover .user-tile__pic,
+.user-tile:focus-visible .user-tile__pic,
+.user-tile.is-ready .user-tile__pic,
+.user-tile.is-selected .user-tile__pic {
+  border-color: #f9c46d;
+}
+
+.user-tile__pic img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 3px;
+}
+
+.user-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-tile__name {
+  font: 19px var(--font-ui);
+  color: #fff;
+}
+
+.user-tile__status {
+  font-size: 12px;
+  color: #dde7ff;
+}
+
+.welcome__power {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 13px;
+  color: #fff;
+}
+
+.welcome__power:hover span {
+  text-decoration: underline;
+}
+
+.welcome__tip {
+  margin: 0;
+  max-width: 320px;
+  text-align: right;
+  font-size: 11px;
+  color: #fff;
+}
+
+.welcome__message {
+  position: absolute;
+  inset: clamp(54px, 11vh, 88px) 0;
+  display: flex;
+  align-items: center;
+  padding-left: 18vw;
+  background: radial-gradient(circle at 6% 6%, #9bb8f2 0%, #7698e4 18%, #5a7edc 45%);
+}
+
+.welcome__message span {
+  font: italic bold clamp(38px, 7vw, 64px) / 1 "Franklin Gothic Medium", Arial, sans-serif;
+  text-shadow: 2px 3px 4px rgba(0, 20, 90, 0.55);
+  letter-spacing: -1px;
+}
+
+.welcome__message.is-small span {
+  font: 20px var(--font-ui);
+  letter-spacing: 0;
+  text-shadow: 1px 1px 2px rgba(0, 20, 90, 0.5);
+}
+
+/* While the desktop is drawn behind it at log on, stay above every window. */
+.welcome.is-curtain {
+  z-index: 100000;
+}
+
+.welcome.is-busy .welcome__main,
+.welcome.is-busy .welcome__band--bottom > * {
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------- desktop */
+
+.desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* Sky-and-hill placeholder shown until the wallpaper photo has downloaded. */
+  background: linear-gradient(180deg, #2362d4 0%, #4b8ee6 34%, #8cbcf1 52%, #7db43e 55.5%, #4f8f26 74%, #3a7218 100%);
+  transition: filter 2.2s ease;
+}
+
+.desktop.is-entering {
+  animation: desktop-in 0.45s ease-out;
+}
+
+@keyframes desktop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.desktop.is-grayscale {
+  filter: grayscale(1) brightness(0.92);
+}
+
+/* Until the photo has downloaded: a 24px preview of it, scaled up and blurred
+   (overscanned so the blur doesn't soften the screen edges). */
+.desktop__preview {
+  position: absolute;
+  inset: -32px;
+  background: center / cover no-repeat;
+  filter: blur(16px);
+}
+
+.desktop__wallpaper {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: opacity 0.45s ease-out;
+}
+
+.desktop__wallpaper.is-loading {
+  opacity: 0;
+  transition: none;
+}
+
+.desktop__icons {
+  position: absolute;
+  inset: 0 0 30px 0;
+  z-index: 1;
+  outline: none;
+}
+
+.desktop__windows {
+  position: absolute;
+  inset: 0 0 30px 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.desktop__windows > * {
+  pointer-events: auto;
+}
+
+.desk-icon {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 76px;
+  padding: 3px 0 2px;
+  touch-action: none;
+  transition: left 0.12s ease, top 0.12s ease;
+}
+
+.desk-icon.is-dragging,
+.desk-icon.no-anim {
+  transition: none;
+}
+
+.desk-icon.is-dragging {
+  opacity: 0.65;
+  z-index: 5;
+}
+
+.desk-icon:focus-visible {
+  outline: none;
+}
+
+.desk-icon__img {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.desk-icon__img > img:first-child {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.desk-icon__shortcut {
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+}
+
+/* XP tints the selected icon blue; a mask keeps the tint inside the icon's shape. */
+.desk-icon.is-selected .desk-icon__img::after,
+.xp-tint.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(49, 106, 197, 0.5);
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+}
+
+.desk-icon__label {
+  display: -webkit-box;
+  max-width: 76px;
+  margin-top: 4px;
+  padding: 0 2px 1px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 11px;
+  line-height: 13px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 1px 1px 1px #000, 1px 1px 2px rgba(0, 0, 0, 0.7);
+  overflow-wrap: anywhere;
+}
+
+.desk-icon.is-selected .desk-icon__label {
+  background: var(--highlight);
+  text-shadow: none;
+}
+
+.desk-icon.is-selected:focus .desk-icon__label {
+  -webkit-line-clamp: 6;
+}
+
+.desk-icon:focus-visible .desk-icon__label,
+.desk-icon.is-focused .desk-icon__label {
+  outline: 1px dotted #fff;
+}
+
+.desk-icon.is-falling {
+  transition: transform 1.1s cubic-bezier(0.45, 0, 0.6, 1.4), left 0.1s;
+}
+
+.marquee {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid #316ac5;
+  background: rgba(49, 106, 197, 0.28);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .desk-icon {
+    width: 84px;
+  }
+  .desk-icon__img,
+  .desk-icon__img > img:first-child {
+    width: 40px;
+    height: 40px;
+  }
+  .desk-icon__label {
+    max-width: 84px;
+    font-size: 12px;
+    line-height: 14px;
+  }
+}
+
+/* --------------------------------------------------------------- taskbar */
+
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  background: var(--taskbar);
+  font: 11px var(--font-ui);
+  color: var(--task-text);
+}
+
+.start-button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 24px 2px 9px;
+  border: 0;
+  border-radius: 0 12px 12px 0 / 0 15px 15px 0;
+  background: linear-gradient(180deg, #388e38 0%, #3c9f3c 3%, #4cb84c 8%, #48b048 14%, #3fa43f 40%, #3c9c3c 70%, #348f34 88%, #2c7f2c 95%, #276f27 100%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.35), inset -3px -1px 4px rgba(0, 0, 0, 0.18), 2px 0 3px rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+
+.start-button img {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* Windows XP draws "start" in Franklin Gothic Medium Italic (it ships with Windows).
+   Never add font-weight: bold here — the browser would fake-bold it. */
+.start-button span {
+  font: italic 21px/1 "Franklin Gothic Medium", "Franklin Gothic", Tahoma, sans-serif;
+  letter-spacing: 0.3px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.55);
+  padding-bottom: 1px;
+}
+
+.start-button:hover {
+  filter: brightness(1.08);
+}
+
+.start-button[aria-expanded="true"],
+.start-button:active {
+  filter: none;
+  background: linear-gradient(180deg, #245f24 0%, #2a6e2a 10%, #2f7a2f 50%, #2c742c 90%, #235e23 100%);
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.45), 2px 0 3px rgba(0, 0, 0, 0.35);
+}
+
+.start-button:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -5px;
+}
+
+.tasks {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+}
+
+.task-btn {
+  flex: 0 1 160px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 24px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--task-btn);
+  box-shadow: inset -1px 0 rgba(0, 0, 0, 0.3), inset 1px 1px rgba(255, 255, 255, 0.25), 1px 0 1px rgba(0, 0, 0, 0.25);
+  color: var(--task-text);
+  text-align: left;
+}
+
+.task-btn img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.task-btn span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task-btn:hover {
+  background: var(--task-btn-hover);
+}
+
+.task-btn.is-active {
+  background: var(--task-btn-active);
+  box-shadow: inset 0 0 1px 1px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.task-btn.is-flashing {
+  animation: task-flash 0.5s steps(1) 6;
+}
+
+@keyframes task-flash {
+  50% {
+    background: linear-gradient(180deg, #ffb66b, #f28c1f);
+  }
+}
+
+.tray {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 9px;
+  background: var(--tray);
+  border-left: 1px solid var(--tray-edge);
+  box-shadow: inset 1px 0 1px var(--tray-glow);
+}
+
+.tray__icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tray__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tray__icon img {
+  width: 16px;
+  height: 16px;
+}
+
+.tray__icon:focus-visible {
+  outline: 1px dotted #fff;
+}
+
+.tray__clock {
+  min-width: 52px;
+  padding: 0 2px;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--task-text);
+}
+
+.volume-pop {
+  position: fixed;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  padding: 8px 6px;
+  font: 11px var(--font-ui);
+  background: var(--face);
+  border: 1px solid #919b9c;
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.volume-pop input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 92px;
+}
+
+/* ------------------------------------------------------------ start menu */
+
+.start-menu {
+  position: absolute;
+  left: 0;
+  bottom: 30px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-width: 100vw;
+  max-height: calc(100% - 30px);
+  overflow: hidden;
+  background: var(--sm-frame);
+  border-radius: 7px 7px 0 0;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
+  font: 11px var(--font-ui);
+  animation: sm-in 0.12s ease-out;
+}
+
+@keyframes sm-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+}
+
+.sm-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 10px;
+  background: var(--sm-header);
+  border-radius: 7px 7px 0 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.sm-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(218, 136, 74, 0) 0%, #da884a 50%, rgba(218, 136, 74, 0) 100%);
+  z-index: 2;
+}
+
+.sm-avatar {
+  flex: none;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.sm-avatar img {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 2px;
+}
+
+.sm-avatar:hover {
+  border-color: #f9c46d;
+}
+
+.sm-name {
+  font: bold 14px var(--font-ui);
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.sm-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  margin: 0 2px;
+  overflow: auto;
+}
+
+.sm-col {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+}
+
+.sm-col--left {
+  background: #fff;
+}
+
+.sm-col--right {
+  background: var(--sm-right);
+  border-left: 1px solid var(--sm-right-edge);
+}
+
+.sm-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: #000;
+}
+
+.sm-item img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.sm-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sm-item__title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sm-item__sub {
+  color: #808080;
+}
+
+.sm-item.is-pinned .sm-item__title {
+  font-weight: bold;
+}
+
+.sm-col--right .sm-item {
+  min-height: 26px;
+  color: var(--sm-right-text);
+}
+
+.sm-col--right .sm-item img {
+  width: 22px;
+  height: 22px;
+}
+
+.sm-col--right .sm-item.is-bold {
+  font-weight: bold;
+}
+
+.sm-item:hover,
+.sm-item:focus-visible,
+.sm-item.is-open {
+  background: var(--highlight);
+  color: #fff;
+  outline: none;
+}
+
+.sm-item:hover .sm-item__sub,
+.sm-item:focus-visible .sm-item__sub {
+  color: #fff;
+}
+
+.sm-item__arrow {
+  margin-left: auto;
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-right: 0;
+  border-left: 4px solid currentColor;
+}
+
+.sm-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: linear-gradient(90deg, rgba(211, 211, 211, 0) 0%, #d3d3d3 50%, rgba(211, 211, 211, 0) 100%);
+}
+
+.sm-col--right .sm-sep {
+  background: linear-gradient(90deg, rgba(160, 190, 230, 0) 0%, #a5c1ea 50%, rgba(160, 190, 230, 0) 100%);
+}
+
+.sm-spacer {
+  flex: 1;
+}
+
+.sm-all {
+  justify-content: center;
+  min-height: 30px;
+  font-weight: bold;
+}
+
+.sm-all::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9h7M9 5l4 4-4 4' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center / 14px no-repeat,
+    linear-gradient(180deg, #5fce5b 0%, #34a52f 55%, #23861f 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.sm-foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 40px;
+  padding: 0 6px;
+  background: var(--sm-footer);
+}
+
+.sm-foot__btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: #fff;
+}
+
+.sm-foot__btn img {
+  width: 24px;
+  height: 24px;
+}
+
+.sm-foot__btn:hover,
+.sm-foot__btn:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+html[data-scheme="silver"] .sm-name,
+html[data-scheme="silver"] .sm-foot__btn {
+  color: #1d1d2b;
+  text-shadow: none;
+}
+
+/* --------------------------------------------------------- power dialogs */
+
+.power-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+}
+
+.power-dialog {
+  width: 314px;
+  overflow: hidden;
+  border: 1px solid #00309c;
+  border-radius: 6px 6px 0 0;
+  font: 11px var(--font-ui);
+  color: #fff;
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.45);
+  animation: xp-fade-in 0.2s ease-out;
+}
+
+.power-dialog__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 10px 0 12px;
+  background: #00309c;
+}
+
+.power-dialog__head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #5a7edc 0%, #fff 32%, #b9ccf5 60%, #5a7edc 100%);
+}
+
+.power-dialog__head h2 {
+  margin: 0;
+  font: 16px var(--font-ui);
+}
+
+.power-dialog__head img {
+  width: 30px;
+  height: 30px;
+}
+
+.power-dialog__body {
+  display: flex;
+  justify-content: space-around;
+  padding: 26px 12px 22px;
+  background: linear-gradient(90deg, #6d8ee3 0%, #5a7edc 60%, #4f74d6 100%);
+}
+
+.power-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 80px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 11px var(--font-ui);
+}
+
+.power-choice img {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  transition: filter 0.1s;
+}
+
+.power-choice:hover img,
+.power-choice:focus-visible img {
+  filter: brightness(1.15) drop-shadow(0 0 3px rgba(255, 255, 255, 0.8));
+}
+
+.power-choice:hover span,
+.power-choice:focus-visible span {
+  text-decoration: underline;
+}
+
+.power-choice:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: 2px;
+}
+
+.power-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 12px;
+  background: #00309c;
+}
+
+.power-off,
+.standby {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #777;
+  font: 12px var(--font-ui);
+  animation: xp-fade-in 0.6s ease;
+}
+
+.power-off__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.power-btn {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 2px solid #2a2a2a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2b2b2b 0%, #141414 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 4px #0b0b0b;
+  color: #57d057;
+  transition: box-shadow 0.15s, color 0.15s;
+}
+
+.power-btn:hover,
+.power-btn:focus-visible {
+  color: #8bf08b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 4px #0b0b0b, 0 0 18px rgba(90, 220, 90, 0.45);
+  outline: none;
+}
+
+.power-btn svg {
+  width: 30px;
+  height: 30px;
+}
+
+.standby {
+  cursor: none;
+}
+
+/* --------------------------------------------------------------- BSOD */
+
+.bsod {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  padding: clamp(16px, 5vw, 48px);
+  overflow: auto;
+  background: #0000aa;
+  color: #fff;
+  font: clamp(12px, 1.6vw, 16px) / 1.45 var(--font-mono);
+  white-space: pre-wrap;
+  cursor: none;
+}
+
+/* ------------------------------------------------------------ screensaver */
+
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  background: #000;
+  cursor: none;
+}
+
+.screensaver canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 720px) {
+  .welcome__main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 2px 1fr;
+    align-items: start;
+    padding-top: 4vh;
+  }
+  .welcome__left {
+    align-items: center;
+    text-align: center;
+    padding-bottom: 16px;
+  }
+  .welcome__brand img {
+    width: 56px;
+    height: 56px;
+  }
+  .welcome__name {
+    font-size: 32px;
+  }
+  .welcome__prompt {
+    font-size: 15px;
+  }
+  .welcome__divider {
+    margin: 0 10%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 35%, rgba(255, 255, 255, 0.75) 65%, rgba(255, 255, 255, 0) 100%);
+  }
+  .welcome__right {
+    padding-top: 16px;
+    justify-self: center;
+  }
+  .welcome__tip {
+    display: none;
+  }
+  .welcome__message {
+    justify-content: center;
+    padding-left: 0;
+  }
+
+  .start-button {
+    padding-right: 16px;
+  }
+  .start-menu {
+    width: 100%;
+    border-radius: 0;
+  }
+  .sm-head {
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .task-btn {
+    flex: 0 0 36px;
+    justify-content: center;
+    padding: 0;
+  }
+  .task-btn span {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .sm-body {
+    grid-template-columns: 1fr;
+  }
+  .sm-col--right {
+    border-left: 0;
+    border-top: 1px solid var(--sm-right-edge);
+  }
+  .boot__name {
+    font-size: 40px;
+  }
+}

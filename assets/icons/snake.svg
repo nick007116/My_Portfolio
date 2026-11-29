@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9ec8f"/>
+      <stop offset="1" stop-color="#6fb33c"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fb4ff"/>
+      <stop offset="1" stop-color="#1c55c4"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="url(#tile)" stroke="#3f7f1f"/>
+  <rect x="2.5" y="2.5" width="27" height="12" rx="5" fill="#fff" opacity=".28"/>
+  <path d="M8 24.5h11a4.5 4.5 0 0 0 0-9h-6a3.5 3.5 0 0 1 0-7h9" fill="none" stroke="#0a2a7a" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 24.5h11a4.5 4.5 0 0 0 0-9h-6a3.5 3.5 0 0 1 0-7h9" fill="none" stroke="url(#body)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="23.2" cy="7.6" r="1.25" fill="#fff"/>
+  <circle cx="23.5" cy="7.6" r=".6" fill="#0a1f5c"/>
+  <circle cx="25.5" cy="22.5" r="2.6" fill="#e0312c" stroke="#8e130c" stroke-width=".6"/>
+  <circle cx="24.6" cy="21.6" r=".8" fill="#ff9a8c"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Minefield app icon: a raised Luna-blue tile carrying a swallow-tail pennant. Original artwork. -->
+  <defs>
+    <linearGradient id="mf-face" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".42" stop-color="#e2eaf9"/>
+      <stop offset="1" stop-color="#a7bbe2"/>
+    </linearGradient>
+    <linearGradient id="mf-side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a74ad"/>
+      <stop offset="1" stop-color="#2f4580"/>
+    </linearGradient>
+    <linearGradient id="mf-pennant" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb070"/>
+      <stop offset=".5" stop-color="#f4691c"/>
+      <stop offset="1" stop-color="#c63f08"/>
+    </linearGradient>
+    <linearGradient id="mf-pole" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6c7ea3"/>
+      <stop offset=".45" stop-color="#2b3754"/>
+      <stop offset="1" stop-color="#18213a"/>
+    </linearGradient>
+    <radialGradient id="mf-shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- soft drop shadow -->
+  <ellipse cx="16.5" cy="28.6" rx="14" ry="3" fill="url(#mf-shadow)"/>
+
+  <!-- tile: darker base gives the raised edge, face sits on top -->
+  <rect x="2.5" y="3.5" width="26" height="25" rx="4.5" fill="url(#mf-side)"/>
+  <rect x="2.5" y="2.5" width="26" height="24" rx="4.5" fill="url(#mf-face)" stroke="#3a5394" stroke-width="1"/>
+  <rect x="3.6" y="3.6" width="23.8" height="21.8" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1"/>
+  <!-- gloss -->
+  <path d="M7 3.6h17a3.4 3.4 0 0 1 3.4 3.4v3.6C21 12.6 11 12.6 3.6 10.6V7A3.4 3.4 0 0 1 7 3.6z" fill="#fff" opacity=".55"/>
+
+  <!-- pennant -->
+  <ellipse cx="12.6" cy="22.4" rx="5.4" ry="1.5" fill="#1d2a48" opacity=".3"/>
+  <rect x="11" y="6" width="2.4" height="16.6" rx="1.2" fill="url(#mf-pole)"/>
+  <path d="M13.4 6.6h10.6l-3.3 4.1 3.3 4.1H13.4z" fill="url(#mf-pennant)" stroke="#9a3107" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M14.4 8h6.6" stroke="#ffe2cb" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
+</svg>

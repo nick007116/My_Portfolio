@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-xp",
+  "private": true,
+  "description": "Urranki Nikhil's portfolio as a working Windows XP desktop. Plain HTML/CSS/JS; the build only minifies and caches.",
+  "scripts": {
+    "build": "node tools/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

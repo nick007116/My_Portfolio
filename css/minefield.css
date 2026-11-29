@@ -1,0 +1,438 @@
+/* ==========================================================================
+   Minefield — original tile, flag and mine artwork in the XP "Luna" idiom.
+   Builds on the tokens in xp.css (--face, --font-ui, --field-border,
+   --highlight). Every class is namespaced with `mf-`.
+   ========================================================================== */
+
+:root {
+  /* Original glyphs, drawn on a 16×16 grid. */
+  --mf-svg-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff9a52'/%3E%3Cstop offset='1' stop-color='%23dc4a0d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='5.6' cy='14.2' rx='3.6' ry='1.1' fill='%231f2a44' opacity='.3'/%3E%3Crect x='4.6' y='1.5' width='1.7' height='12.8' rx='.85' fill='%232c3954'/%3E%3Cpath d='M6.3 2.1h7.5l-2.5 3 2.5 3H6.3z' fill='url(%23g)' stroke='%23a3360b' stroke-width='.7' stroke-linejoin='round'/%3E%3Cpath d='M7 3.05h5' stroke='%23ffd9bd' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --mf-svg-mine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3CradialGradient id='m' cx='.36' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%237d8cab'/%3E%3Cstop offset='.5' stop-color='%232a3450'/%3E%3Cstop offset='1' stop-color='%23121a2c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 1.6v2.2M8 12.2v2.2M2.5 4.8l1.9 1.1M11.6 10.1l1.9 1.1M2.5 11.2l1.9-1.1M11.6 5.9l1.9-1.1' stroke='%231b2336' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='8' r='4.7' fill='url(%23m)' stroke='%230f1626' stroke-width='.6'/%3E%3Ccircle cx='6.3' cy='6.2' r='1.25' fill='%23e3ecff' opacity='.9'/%3E%3C/svg%3E");
+  --mf-svg-wrong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff9a52'/%3E%3Cstop offset='1' stop-color='%23dc4a0d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg opacity='.45'%3E%3Crect x='4.6' y='1.5' width='1.7' height='12.8' rx='.85' fill='%232c3954'/%3E%3Cpath d='M6.3 2.1h7.5l-2.5 3 2.5 3H6.3z' fill='url(%23g)' stroke='%23a3360b' stroke-width='.7' stroke-linejoin='round'/%3E%3Cpath d='M7 3.05h5' stroke='%23ffd9bd' stroke-width='.9' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M3.3 3.3l9.4 9.4M12.7 3.3l-9.4 9.4' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' opacity='.85'/%3E%3Cpath d='M3.3 3.3l9.4 9.4M12.7 3.3l-9.4 9.4' stroke='%23cf1d1d' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --mf-svg-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1.3h3.2M8 1.3v1.6M12.4 3.6l1 1' stroke='%232c3954' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='9' r='5.9' fill='%23fff' stroke='%232c3954' stroke-width='1.4'/%3E%3Cpath d='M8 5.8V9l2.3 1.4' fill='none' stroke='%232257c9' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ root */
+
+.mf-root {
+  --mf-cell: 20px;
+  --mf-tile: linear-gradient(180deg, #f6f9ff 0%, #dde5f4 50%, #c5d1e8 100%);
+  --mf-tile-hover: linear-gradient(180deg, #fff 0%, #ebf1fc 50%, #d6e0f3 100%);
+  --mf-tile-hi: #fff;
+  --mf-tile-lo: #7c8db2;
+  --mf-bed: #a3afc8; /* shows through the tiles' rounded corners */
+  --mf-open: #f2f4f8;
+  --mf-grid: #d3d9e4;
+  --mf-pressed: #e3e8f1;
+  --mf-ink: #1b2a4e;
+
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px;
+  background: var(--face);
+  -webkit-touch-callout: none;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.mf-header {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 4px 5px;
+  border: 1px solid #cdc9b6;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fcfbf7 0%, #f1efe5 55%, #e6e3d3 100%);
+  box-shadow: inset 0 1px #fff;
+}
+
+.mf-header__center {
+  display: flex;
+  gap: 4px;
+}
+
+.mf-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-width: 52px;
+  height: 22px;
+  padding: 0 6px 0 4px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  box-shadow: inset 1px 1px #e3e8f1;
+  font: bold 13px/1 var(--font-ui);
+  color: #10297a;
+}
+
+.mf-counter--time {
+  justify-self: end;
+}
+
+.mf-counter__icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: center / contain no-repeat;
+}
+
+.mf-counter__icon--mine {
+  background-image: var(--mf-svg-mine);
+}
+
+.mf-counter__icon--time {
+  background-image: var(--mf-svg-clock);
+}
+
+.mf-counter__value {
+  flex: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mf-counter.is-negative {
+  color: #b4162d;
+}
+
+/* New-game button: an XP push button carrying a glossy status orb. */
+.mf-reset.xp-button,
+.mf-flagmode.xp-button {
+  min-width: 0;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+}
+
+.mf-reset svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.mf-reset:active:not(:disabled) svg {
+  transform: translate(1px, 1px);
+}
+
+.mf-flagmode__icon {
+  width: 18px;
+  height: 18px;
+  background: var(--mf-svg-flag) center / contain no-repeat;
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.mf-flagmode[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffe7cf 0%, #ffd2a8 100%);
+  box-shadow: inset 1px 1px 2px rgba(150, 70, 0, 0.35);
+  border-color: #a3470a;
+}
+
+.mf-flagmode[aria-pressed="true"] .mf-flagmode__icon {
+  opacity: 1;
+  filter: none;
+}
+
+/* ----------------------------------------------------------------- field */
+
+.mf-field {
+  flex: 0 1 auto;
+  align-self: center;
+  min-height: 0;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--field-border);
+  background: var(--mf-bed);
+  overscroll-behavior: contain;
+}
+
+.mf-board {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mf-board:focus,
+.mf-board:focus-visible {
+  outline: none;
+}
+
+.mf-row {
+  display: flex;
+}
+
+/* ----------------------------------------------------------------- tiles */
+
+.mf-cell {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--mf-cell);
+  height: var(--mf-cell);
+  font: bold calc(var(--mf-cell) * 0.62) / 1 var(--font-ui);
+  color: var(--mf-ink);
+  border-radius: 2px;
+  background: var(--mf-tile);
+  box-shadow: inset 1px 1px var(--mf-tile-hi), inset -1px -1px var(--mf-tile-lo);
+}
+
+@media (hover: hover) {
+  .mf-root:not(.is-over) .mf-cell:not(.is-open):not(.is-pressed):hover {
+    --mf-tile: var(--mf-tile-hover);
+  }
+}
+
+.mf-cell.is-flag {
+  background: var(--mf-svg-flag) center / calc(var(--mf-cell) * 0.72) no-repeat, var(--mf-tile);
+}
+
+.mf-cell.is-mark {
+  color: #2257c9;
+}
+
+.mf-cell.is-pressed {
+  border-radius: 0;
+  background: var(--mf-pressed);
+  box-shadow: inset 1px 1px #a8b4ca;
+}
+
+.mf-cell.is-open {
+  border-radius: 0;
+  background: var(--mf-open);
+  box-shadow: inset -1px -1px var(--mf-grid);
+}
+
+.mf-cell.is-mine {
+  background: var(--mf-svg-mine) center / calc(var(--mf-cell) * 0.78) no-repeat, var(--mf-open);
+}
+
+.mf-cell.is-exploded {
+  background: var(--mf-svg-mine) center / calc(var(--mf-cell) * 0.78) no-repeat,
+    radial-gradient(circle at 50% 50%, #ffc2a6 0%, #f4643d 45%, #d1351c 100%);
+  box-shadow: inset 0 0 0 1px #9b2410;
+}
+
+.mf-cell.is-wrong {
+  background: var(--mf-svg-wrong) center / calc(var(--mf-cell) * 0.8) no-repeat, var(--mf-open);
+}
+
+/* Number palette — every colour clears 4.5:1 on the open-tile background. */
+.mf-n1 { color: #2257c9; }
+.mf-n2 { color: #26702b; }
+.mf-n3 { color: #b03a0a; }
+.mf-n4 { color: #7b2fa8; }
+.mf-n5 { color: #b4162d; }
+.mf-n6 { color: #0f766e; }
+.mf-n7 { color: #374151; }
+.mf-n8 { color: #6b5e4a; }
+
+/* Keyboard cursor: shown only once the board is being driven by keys. */
+.mf-root.is-kbd .mf-cell.is-cursor {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--highlight);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75);
+}
+
+.mf-root.is-over .mf-cell {
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- touch */
+
+@media (pointer: coarse) {
+  .mf-root {
+    --mf-cell: 26px;
+  }
+
+  .mf-reset.xp-button,
+  .mf-flagmode.xp-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mf-reset svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mf-counter {
+    height: 26px;
+  }
+}
+
+/* High contrast: system colours, and text stand-ins for the drawn glyphs. */
+@media (forced-colors: active) {
+  .mf-cell {
+    border: 1px solid CanvasText;
+    background: ButtonFace;
+  }
+
+  .mf-cell.is-open,
+  .mf-cell.is-pressed {
+    border-color: GrayText;
+    background: Canvas;
+  }
+
+  .mf-cell.is-flag,
+  .mf-cell.is-mine,
+  .mf-cell.is-wrong {
+    background-image: none;
+  }
+
+  .mf-cell.is-flag::after {
+    content: "F";
+  }
+
+  .mf-cell.is-mine::after {
+    content: "*";
+  }
+
+  .mf-cell.is-wrong::after {
+    content: "X";
+  }
+
+  .mf-root.is-kbd .mf-cell.is-cursor {
+    outline-color: Highlight;
+  }
+}
+
+/* --------------------------------------------------------------- dialogs */
+
+.mf-dlg {
+  padding: 12px;
+}
+
+.mf-dlg__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.mf-dlg__buttons--center {
+  justify-content: center;
+}
+
+.mf-dlg__buttons--split {
+  justify-content: space-between;
+}
+
+/* Custom field */
+.mf-custom {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 22px;
+  row-gap: 10px;
+  align-items: start;
+}
+
+.mf-custom__fields {
+  display: grid;
+  grid-template-columns: auto 52px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 8px;
+}
+
+.mf-custom__input {
+  width: 52px;
+  text-align: right;
+}
+
+.mf-custom__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mf-custom__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #5b5a50;
+}
+
+/* New best time */
+.mf-name {
+  width: 280px;
+}
+
+.mf-name__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mf-name__main img {
+  flex: none;
+}
+
+.mf-name__text {
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.mf-name__input {
+  display: block;
+  width: 100%;
+}
+
+/* Best times */
+.mf-best {
+  min-width: 300px;
+}
+
+.mf-best__group {
+  margin: 0;
+  padding: 6px 12px 10px;
+}
+
+.mf-best__table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.mf-best__table th,
+.mf-best__table td {
+  padding: 3px 0;
+  text-align: left;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.mf-best__table th {
+  padding-right: 16px;
+}
+
+.mf-best__table .mf-best__time {
+  padding-right: 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mf-best__table .mf-best__name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* How to play (inside an XP message box) */
+.mf-help {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+
+.mf-help li {
+  margin: 0 0 4px;
+}
