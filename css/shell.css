@@ -1083,6 +1083,7 @@ html[data-scheme="silver"] .sm-foot__btn {
   background: #00309c;
 }
 
+.power-on,
 .power-off,
 .standby {
   position: fixed;
@@ -1127,6 +1128,58 @@ html[data-scheme="silver"] .sm-foot__btn {
 .power-btn svg {
   width: 30px;
   height: 30px;
+}
+
+/* The start screen: the whole screen is clickable, and the button breathes a
+   soft green glow so it's obvious what to press (opacity only: smooth). */
+.power-on {
+  cursor: pointer;
+  animation: none;
+}
+
+.power-on[hidden] {
+  display: none;
+}
+
+.power-btn--invite {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  color: #6be06b;
+}
+
+.power-btn--invite svg {
+  width: 36px;
+  height: 36px;
+}
+
+.power-btn--invite::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  box-shadow: 0 0 24px 6px rgba(90, 220, 90, 0.5);
+  opacity: 0.25;
+  animation: power-breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes power-breathe {
+  50% {
+    opacity: 1;
+  }
+}
+
+.power-on .power-off__inner span {
+  color: #9a9a9a;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power-btn--invite::after {
+    animation: none;
+    opacity: 0.7;
+  }
 }
 
 .standby {

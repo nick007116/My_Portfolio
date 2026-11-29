@@ -47,6 +47,14 @@
     </div>
   </noscript>
 
+  <!-- Power button: shown after Turn Off, to start the computer again. -->
+  <div id="power" class="screen power-on" hidden>
+    <div class="power-off__inner">
+      <button type="button" class="power-btn power-btn--invite" id="power-btn" aria-label="Turn on the computer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+      <span>Press the power button to start</span>
+    </div>
+  </div>
+
   <!-- Boot screen: pure CSS, visible before any script runs. -->
   <div id="boot" class="screen boot" role="status" aria-label="Starting Windows XP">
     <div class="boot__center">

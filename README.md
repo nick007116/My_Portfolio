@@ -46,7 +46,7 @@ What a first visit downloads, in order (≈200 KB to a fully drawn desktop; repe
    priority, the desktop icons, the wallpaper and the startup sound.
 3. **Desktop**: the desktop is drawn **behind the "welcome" screen**, including the About Me window
    on a first visit, so it appears complete with no first-layout stutter. One account and no
-   password means it logs straight on, like real XP, with no name to click.
+   password means it logs straight on after booting, like real XP, with no name to click.
 4. **On demand**: each window's images when it opens, the games the first time they're played,
    other sounds when needed (small ones fetched once the page is idle, skipped on slow connections).
 
@@ -59,8 +59,9 @@ Other details:
   once per frame.
 - The clock is formatted by hand: the first `toLocaleTimeString()` call cost ~190 ms on a
   mid-range phone.
-- Browsers only allow sound after a click or key press. If the visitor hasn't clicked yet, the
-  startup chime plays on their first click on the desktop.
+- Browsers only allow sound after a click, tap or key press. The site starts on its own, so the
+  startup sound plays (with "welcome") for visitors who click, tap or press a key during boot;
+  for everyone else the start is silent and their first click gets its own sound.
 
 - **Full screen**: the monitor icon in the tray (and the welcome balloon on a visit's first log
   on) hides the browser's tabs and address bar, like Internet Explorer's View > Full Screen (F11)
@@ -114,18 +115,17 @@ the original WAVs in `sources/sounds/` by `python tools/build_sounds.py`. See
 - The everyday sounds (≈34 KB) are fetched and decoded during boot on every connection; log on/off,
   shut down and the rest once the desktop is idle. The audio device opens on the first click, tap
   or key press, so the first sound is instant.
-- The startup/log-on sound starts in the same frame as the desktop appears. Log off and shut down
+- The startup/log-on sound starts in the same frame as "welcome" (boot waits for it, at most
+  2.5 s, if it hasn't finished downloading). Log off and shut down
   start their sound in the same frame as their first screen, and the next screen waits until it
   has finished.
-- If a sound isn't ready in time it is skipped, never played late. Browsers only allow sound after
-  the visitor's first click or key press, so a visitor who hasn't clicked yet sees the desktop
-  appear silently. Their first click is answered by its own sound.
+- If a sound isn't ready in time it is skipped, never played late.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `index.html` | Boot + Welcome screens (pure CSS, paint instantly) and the desktop shell |
+| `index.html` | Boot and Welcome screens (pure CSS, paint instantly), the power button after Turn Off, and the desktop shell |
 | `css/xp.css` | Luna design tokens (Blue / Olive Green / Silver), window chrome, controls, menus |
 | `css/shell.css`, `js/shell.js` | Boot, log on/off, desktop icons, taskbar, Start menu, power, BSOD, screen saver |
 | `css/apps.css`, `js/apps.js` | Explorer, About Me, Contact Me, Properties, Add or Remove Programs (skills), Notepad, cmd, Display/Sounds/System, Run, Help, Calculator (loaded in the background during boot) |

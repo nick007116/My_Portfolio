@@ -2023,6 +2023,113 @@
   const CONTACT_LIMITS = { name: 80, email: 254, subject: 150, message: 5000 };
   const CONTACT_EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i;
 
+  // Original artwork in the XP style (no Microsoft animation files are used).
+  const ENVELOPE_SVG =
+    '<svg viewBox="0 0 28 20" aria-hidden="true"><rect x=".5" y=".5" width="27" height="19" rx="1.5" fill="#fbf8ea" stroke="#857852"/><path d="M1.5 18.5l10-7.5M26.5 18.5l-10-7.5" fill="none" stroke="#cfc6a3"/><path d="M1 1.5l13 10 13-10" fill="none" stroke="#857852"/><rect x="20.5" y="3" width="4.5" height="5" fill="#d9463b" stroke="#9e2a20" stroke-width=".6"/></svg>';
+  const BADGE_SVG = {
+    sent: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#2ea52a" stroke="#fff" stroke-width="1.5"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    failed: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d8322a" stroke="#fff" stroke-width="1.5"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  };
+
+  /**
+   * Outlook Express-style "Sending Message" dialog: envelopes fly from the
+   * outbox to the inbox while the message is on its way, then the same dialog
+   * shows the result: a green tick and OK, or a red cross with Try Again / Close.
+   * Returns { cancelled: Promise, finish({ ok, title, text }) -> Promise<'ok' | 'retry' | 'close'> }.
+   */
+  function sendingDialog(owner, recipient) {
+    const started = performance.now();
+    const dlg = wm.create({ title: 'Sending Message', dialog: true, modal: true, parent: owner, width: 'auto', height: 'auto', className: 'sending-window' });
+    const env = (cls) => h('span', { class: 'sending__env ' + cls, html: ENVELOPE_SVG });
+    const badge = h('span', { class: 'sending__badge' });
+    const path = h('span', { class: 'sending__path', html: '<svg aria-hidden="true"><path/></svg>' });
+    const stuck = env('sending__env--stuck');
+    stuck.append(h('span', { class: 'sending__badge', html: BADGE_SVG.failed }));
+    const flight = h(
+      'div',
+      { class: 'sending__flight', 'aria-hidden': 'true' },
+      path,
+      h('span', { class: 'sending__end' }, XP.iconImg('outlook', 48)),
+      h('span', { class: 'sending__end' }, XP.iconImg('email', 48), badge),
+      env('sending__env--fly'),
+      env('sending__env--fly sending__env--late'),
+      stuck
+    );
+    /**
+     * One curve, shared by the dots and the envelopes: from the outbox's right
+     * edge to the inbox's left edge, both at the icons' middle, arcing above.
+     * The envelopes fly along exactly this path (CSS offset-path), so the
+     * dotted line and the flight always match, at any dialog width.
+     */
+    function layoutFlight() {
+      const w = flight.clientWidth;
+      const h2 = flight.clientHeight / 2;
+      const d = `M ${54} ${h2} Q ${w / 2} ${h2 - 44} ${w - 54} ${h2}`;
+      path.querySelector('path').setAttribute('d', d);
+      flight.style.setProperty('--flight', `path('${d}')`);
+    }
+    const title = h('strong', { class: 'sending__title' }, 'Sending message...');
+    const text = h('p', { class: 'sending__text' }, `To: ${recipient}`);
+    const bar = h('div', { class: 'progress sending__progress', role: 'progressbar', 'aria-label': 'Sending' }, h('div', { class: 'progress__bar' }));
+    const box = h('div', { class: 'sending is-busy', role: 'status', 'aria-live': 'polite' }, flight, title, text, bar);
+    const buttons = h('div', { class: 'dialog-buttons' });
+    dlg.body.append(box, buttons);
+
+    let phase = 'busy';
+    let cancel;
+    let choose;
+    const cancelled = new Promise((r) => (cancel = r));
+    const setButtons = (list) => {
+      buttons.replaceChildren(...list.map(([label, value, isDefault]) => ui.button(label, { class: isDefault ? 'is-default' : '', onClick: () => pick(value) })));
+      const def = buttons.querySelector('.is-default') || buttons.firstChild;
+      if (def) def.focus();
+    };
+    function pick(value) {
+      if (phase === 'busy') {
+        phase = 'cancelled';
+        cancel();
+      } else if (choose) choose(value);
+      dlg.close(true);
+    }
+    setButtons([['Cancel', 'cancel', false]]);
+    dlg.on('close', () => {
+      if (phase === 'busy') {
+        phase = 'cancelled';
+        cancel();
+      } else if (choose) choose(phase === 'sent' ? 'ok' : 'close');
+    });
+    dlg.onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        pick(phase === 'sent' ? 'ok' : 'close');
+      }
+    };
+    dlg.autoSize();
+    dlg.center();
+    layoutFlight();
+    buttons.firstChild.focus();
+
+    async function finish(result) {
+      if (phase !== 'busy') return 'close';
+      // Let at least one envelope complete its flight, so a fast reply doesn't just flash by.
+      await sleep(Math.max(0, 1300 - (performance.now() - started)));
+      if (phase !== 'busy') return 'close';
+      phase = result.ok ? 'sent' : 'failed';
+      box.className = `sending is-${phase}`;
+      dlg.setTitle(result.ok ? 'Message Sent' : 'Message Not Sent');
+      title.textContent = result.title;
+      text.textContent = result.text;
+      if (result.ok) {
+        badge.innerHTML = BADGE_SVG.sent;
+        bar.setAttribute('aria-valuenow', '100');
+        setButtons([['OK', 'ok', true]]);
+      } else setButtons([['Try Again', 'retry', true], ['Close', 'close', false]]);
+      sound.play(result.ok ? 'info' : 'error'); // in the same frame as the new state
+      dlg.autoSize();
+      return new Promise((r) => (choose = r));
+    }
+    return { cancelled, finish };
+  }
   apps.register({
     id: 'mail',
     title: 'Contact Me',
@@ -2076,8 +2183,6 @@
         sending = on;
         sendBtn.disabled = on;
         inputs.forEach((i) => (i.readOnly = on));
-        win.setTitle(on ? 'Contact Me - Sending...' : 'Contact Me');
-        document.documentElement.classList.toggle('is-busy', on);
       }
 
       async function send() {
@@ -2098,36 +2203,47 @@
         }
 
         setSending(true);
+        const progress = sendingDialog(win, ME.fullName);
+        const ctrl = new AbortController();
+        let timedOut = false;
+        let userCancelled = false;
+        progress.cancelled.then(() => {
+          userCancelled = true;
+          ctrl.abort();
+        });
+        const timer = setTimeout(() => ((timedOut = true), ctrl.abort()), 20000);
         let result;
         try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 20000);
           const r = await fetch('api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: ctrl.signal });
-          clearTimeout(timer);
           const json = await r.json().catch(() => ({}));
           result = r.ok && json.ok ? { ok: true } : { ok: false, status: r.status, error: json.error };
         } catch {
           result = { ok: false, offline: navigator.onLine === false };
         }
-        setSending(false);
-
-        if (result.ok) {
-          win.close(true);
-          dialog.message({
-            title: 'Message Sent',
-            text: `Thank you, ${d.name.split(' ')[0]}! Your message has been sent.\n\nI'll reply to ${d.email} as soon as I can.`,
-            icon: 'info',
-          });
-          return;
+        clearTimeout(timer);
+        if (userCancelled) {
+          setSending(false);
+          body.focus();
+          return; // nothing more to say: the draft is still here
         }
-        let text;
-        if (result.offline) text = "Your message couldn't be sent because this computer isn't connected to the Internet.\n\nCheck your connection and try again.";
-        else if ((result.status === 400 || result.status === 429) && result.error) text = result.error;
-        else text = `Your message couldn't be sent right now.\n\nPlease try again in a few minutes, or write to me at ${ME.email}.`;
-        await dialog.message({ title: 'Contact Me', text, icon: result.status === 400 ? 'warning' : 'error', parent: win });
+
+        let outcome;
+        if (result.ok) {
+          outcome = { ok: true, title: 'Your message has been sent.', text: `Thank you, ${d.name.split(' ')[0]}! I'll reply to ${d.email} as soon as I can.` };
+        } else {
+          let why;
+          if (result.offline) why = "This computer isn't connected to the Internet. Check your connection and try again.";
+          else if (timedOut) why = 'The server took too long to answer. Please try again.';
+          else if ((result.status === 400 || result.status === 429) && result.error) why = result.error;
+          else why = `Please try again in a few minutes, or write to me at ${ME.email}.`;
+          outcome = { ok: false, title: "Your message couldn't be sent.", text: why };
+        }
+        const choice = await progress.finish(outcome);
+        setSending(false);
+        if (result.ok) return win.close(true);
+        if (choice === 'retry') return send();
         (result.status === 400 ? inputs.find((i) => !i.value.trim()) || body : body).focus();
       }
-
       const sendBtn = tbBtn('send-mail', 'Send', send);
       sendBtn.classList.add('tb-btn--primary');
       const copyBtn = tbBtn('copy', 'Copy E-mail Address', () => copyAddress(copyBtn), { small: true });
@@ -2184,10 +2300,6 @@
           e.preventDefault();
           send();
         }
-      };
-      win.beforeClose = () => {
-        document.documentElement.classList.remove('is-busy');
-        return true;
       };
       name.focus();
       if (body.value) body.setSelectionRange(body.value.length, body.value.length);

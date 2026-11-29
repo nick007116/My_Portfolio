@@ -16,6 +16,7 @@
 
   const els = {
     boot: $('#boot'),
+    power: $('#power'),
     welcome: $('#welcome'),
     desktop: $('#desktop'),
     wallpaper: $('#wallpaper'),
@@ -234,6 +235,10 @@
     avifReady.then(() => preload([wallpaperUrl(store.get('wallpaper', 'bliss'))]));
     sound.prefetch(session.loggedOnBefore ? 'logon' : 'startup');
     await Promise.race([sleep(min), skipped]);
+    // The startup sound starts with "welcome", never after it: if it will be
+    // heard and hasn't finished downloading yet, the boot screen stays a moment
+    // longer (at most 2.5 s; after that "welcome" goes ahead without it).
+    if (sound.canPlay()) await sound.ready(session.loggedOnBefore ? 'logon' : 'startup', 2500);
 
     removeEventListener('keydown', onSkip);
     els.boot.removeEventListener('pointerdown', onSkip);
@@ -252,11 +257,13 @@
    */
   function autoLogon() {
     els.desktop.hidden = true;
+    welcomeMessage('welcome');
     els.welcome.hidden = false;
     logon('nikhil', null);
   }
 
   function hideAllScreens(keepWelcome = false) {
+    els.power.hidden = true;
     els.boot.hidden = true;
     if (!keepWelcome) els.welcome.hidden = true;
     document.querySelectorAll('.power-off, .standby, .bsod, .power-overlay').forEach((n) => n.remove());
@@ -317,8 +324,13 @@
       wm.closeAll();
       session.user = user;
     }
-    welcomeMessage('welcome');
+    // The log-on sound starts together with "welcome" (same frame), never after
+    // it. Boot already waited for it; after Log Off the wait (at most 2.5 s)
+    // happens while the tile says "Loading your personal settings...".
     const chime = session.loggedOnBefore ? 'logon' : 'startup';
+    const withChime = sound.canPlay() && (await sound.ready(chime, 2500));
+    welcomeMessage('welcome');
+    if (withChime) sound.play(chime);
     session.loggedOnBefore = true;
     const pause = sleep(quick ? 200 : 800);
     const loaded = await desktopApps().then(() => true, () => false);
@@ -335,12 +347,7 @@
     els.welcome.classList.add('is-curtain');
     showDesktop(!resume, true);
     await pause;
-    // Like XP, the log-on sound starts as the desktop appears: same frame, never
-    // after it. If it will be heard, wait (at most 2.5 s) until it's decoded; if
-    // it still isn't ready, the desktop appears without it rather than out of sync.
-    const withChime = sound.canPlay() && (await sound.ready(chime, 2500));
     await new Promise((r) => requestAnimationFrame(() => r()));
-    if (withChime) sound.play(chime);
     els.welcome.hidden = true;
     els.welcome.classList.remove('is-curtain');
     welcomeMessage(null);
@@ -1416,22 +1423,12 @@
     } else showPowerOff();
   }
 
-  function showPowerOff() {
-    const btn = h('button', {
-      class: 'power-btn',
-      type: 'button',
-      'aria-label': 'Turn on',
-      html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
-    });
-    const screen = h('div', { class: 'power-off' }, h('div', { class: 'power-off__inner' }, btn, h('span', null, 'Press the power button to start')));
-    btn.addEventListener('click', () => {
-      screen.remove();
-      sessionStorage.removeItem('xp:booted');
-      session.loggedOnBefore = false;
-      boot();
-    });
-    document.body.append(screen);
-    btn.focus();
+  /** After Turn Off: the same power button as at the start. */
+  async function showPowerOff() {
+    await powerOn();
+    sessionStorage.removeItem('xp:booted');
+    session.loggedOnBefore = false;
+    boot();
   }
 
   function standBy() {
@@ -1965,12 +1962,38 @@
     else addEventListener('load', go, { once: true });
   }
 
+  /**
+   * The power button shown after Turn Off. A click or tap anywhere, Enter or
+   * Space starts the computer again (Escape doesn't count as a click for
+   * browsers' sound rules, so it's ignored).
+   */
+  function powerOn() {
+    return new Promise((resolve) => {
+      const screen = els.power;
+      const btn = $('#power-btn');
+      screen.hidden = false;
+      const go = (e) => {
+        if (e.type === 'keydown' && (e.repeat || ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Escape', 'CapsLock'].includes(e.key))) return;
+        e.preventDefault();
+        screen.removeEventListener('click', go);
+        removeEventListener('keydown', go);
+        sound.unlock(); // inside the click itself: audio is allowed from here on
+        screen.hidden = true;
+        resolve();
+      };
+      screen.addEventListener('click', go);
+      addEventListener('keydown', go);
+      btn.focus({ preventScroll: true });
+    });
+  }
+
   async function start() {
     registerServiceWorker();
     desktopApps().catch(() => {});
     sound.prefetchCommon(); // low priority, behind the code: ready long before the first click
     if (params.get('boot') === '0') {
       hideAllScreens();
+      els.power.hidden = true;
       session.user = 'nikhil';
       await desktopApps().catch(() => {});
       showDesktop(true);
