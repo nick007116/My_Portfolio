@@ -147,4 +147,12 @@ the site never loads them. To use another icon: add it to `ICONS` in `tools/buil
 - `?boot=0` skips the boot and Welcome screens.
 - `?open=about` (or any app id / folder path such as `/My Computer`) opens something after log on.
 
-Fan-made tribute; not affiliated with Microsoft.
+## License
+
+© 2025 to 2026 Urranki Nikhil. **All rights reserved**: this repository is public to show the
+work, but it is not open source. See [LICENSE](LICENSE). Third-party material and who made it:
+[CREDITS.md](CREDITS.md). On the site, Terms of Use, Privacy and Credits are in Help and Support >
+Terms and Privacy.
+
+Fan-made tribute; not affiliated with Microsoft. Windows and Windows XP are trademarks of
+Microsoft Corporation.

@@ -42,6 +42,56 @@
   transition: opacity 0.35s ease;
 }
 
+/* "Click anywhere to turn on sound": browsers only allow sound after a click. */
+.boot__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: #9a9a9a;
+  font: 13px var(--font-ui);
+  animation: boot-hint 0.5s ease-out both, boot-hint-pulse 2.4s ease-in-out 0.5s infinite;
+}
+
+.boot__hint[hidden] {
+  display: none;
+}
+
+.boot__hint svg {
+  width: 18px;
+  height: 18px;
+  color: #c9c9c9;
+}
+
+/* While the hint shows, the screen is something to click: show the pointer. */
+.boot.has-hint {
+  cursor: pointer;
+}
+
+@keyframes boot-hint {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes boot-hint-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot__hint {
+    animation: none;
+  }
+}
+
 .boot.is-done {
   opacity: 0;
   pointer-events: none;
@@ -878,8 +928,15 @@
   font-weight: bold;
 }
 
+/* The right column: a little room between items, as on XP. */
+.sm-col--right {
+  gap: 3px;
+  padding: 8px 2px;
+}
+
 .sm-col--right .sm-item {
-  min-height: 26px;
+  min-height: 30px;
+  padding: 3px 10px;
   color: var(--sm-right-text);
 }
 
@@ -921,6 +978,7 @@
 }
 
 .sm-col--right .sm-sep {
+  margin: 5px 10px;
   background: linear-gradient(90deg, rgba(160, 190, 230, 0) 0%, #a5c1ea 50%, rgba(160, 190, 230, 0) 100%);
 }
 

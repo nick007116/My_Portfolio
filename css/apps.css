@@ -1761,6 +1761,46 @@
   flex: 1;
 }
 
+/* ---------------------------------------------------- terms and privacy */
+
+/* The "Terms and Privacy" topic in Help and Support. */
+.legal__updated {
+  margin: -4px 0 6px;
+  font-size: 11px;
+  color: #777;
+}
+
+.legal__jump {
+  margin: 0 0 4px;
+  color: #999;
+}
+
+.legal__part {
+  scroll-margin-top: 8px;
+}
+
+.hsc__page .legal__part h3 {
+  margin: 22px 0 2px;
+  padding-top: 12px;
+  font: 15px var(--font-title);
+  color: #0b2f8a;
+  border-top: 1px solid #d6dff5;
+}
+
+.hsc__page .legal__part h4 {
+  margin: 12px 0 2px;
+  font: bold 12px var(--font-ui);
+  color: #215dc6;
+}
+
+.hsc__page .legal__part p {
+  margin: 0 0 6px;
+}
+
+.hsc__page .legal__part ul {
+  margin: 0 0 6px;
+}
+
 /* -------------------------------------------------------------- save as */
 
 /*

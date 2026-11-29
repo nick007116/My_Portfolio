@@ -3030,6 +3030,102 @@
     },
   });
 
+  /* ================================================ Terms and Privacy */
+
+  /**
+   * Terms of Use, Privacy and Credits, in plain words, shown as the last topic
+   * in Help and Support (out of the way). It says what the site actually does:
+   * no cookies, tracking or ads; the contact form e-mails me; everything else
+   * stays in the visitor's own browser.
+   */
+  const LEGAL_UPDATED = 'November 30, 2026';
+  const ext = (label, url) => h('button', { class: 'xp-link', type: 'button', onClick: () => shell.openUrl(url) }, label);
+  const mail = () => h('a', { href: 'mailto:' + ME.email }, ME.email);
+  const list = (...items) => Object.assign(items, { list: true });
+
+  /** [[title, ...paragraphs]] -> headings and paragraphs (a list(...) becomes a bulleted list). */
+  const legalSections = (blocks) =>
+    blocks.map(([title, ...parts]) => [h('h4', null, title), parts.map((p) => (Array.isArray(p) && p.list ? h('ul', null, p.map((li) => h('li', null, li))) : h('p', null, p)))]);
+
+  const LEGAL = [
+    [
+      'terms',
+      'Terms of Use',
+      () => [
+        ['Using this site', `This is the personal portfolio of ${ME.fullName}. You're welcome to browse it, use the desktop, play the games and share links to it.`],
+        [
+          'Who owns what',
+          `© 2025 to 2026 ${ME.fullName}. The site's code, design, text, résumé and original graphics are mine. Please don't copy, republish or reuse them, in whole or in part, without my written permission. Being able to see the code (in your browser or on GitHub) doesn't give permission to use it.`,
+        ],
+        [
+          'Windows XP',
+          'Microsoft, Windows and Windows XP are trademarks of Microsoft Corporation. The Windows XP look, sounds, icons and wallpapers belong to Microsoft and are used here in a non-commercial fan tribute. This site is not made, sponsored or endorsed by Microsoft.',
+          ['If you own anything shown here and want it removed, e-mail ', mail(), " and I'll take it down promptly."],
+        ],
+        ['The contact form', 'Use it to get in touch. Please no spam, abuse or anything unlawful. I read every message, but I may not reply to all of them.'],
+        ['No guarantees', 'The site is provided as is. I keep it working as well as I can, but I am not responsible for any loss from using it, or for the content of other websites it links to.'],
+        ['Changes', 'I may update these terms. The date above shows the latest version.'],
+      ],
+    ],
+    [
+      'privacy',
+      'Privacy',
+      () => [
+        ['In short', 'No cookies, no analytics, no ads and no tracking. The only personal information I receive is what you choose to send with the contact form.'],
+        [
+          'The contact form',
+          'When you send a message, your name, e-mail address, subject and message are e-mailed to me (through Gmail, run by Google). I use them only to read and answer your message, and never sell or share them.',
+          'To stop spam, the site briefly uses your IP address to limit how many messages can be sent in a few minutes. It is kept only in memory and is not stored.',
+          ['Messages stay in my mailbox only as long as I need them. To have yours deleted, e-mail ', mail(), '.'],
+        ],
+        [
+          'Stored in your own browser',
+          'These stay on your device and are never sent to me:',
+          list(
+            'your settings, such as wallpaper, colour scheme and volume',
+            'which secrets you have found, and where you moved desktop icons',
+            'files you save in Notepad, and what you delete or restore',
+            'a copy of the site itself, so it opens instantly and works offline'
+          ),
+          "You can remove all of it at any time by clearing this site's data in your browser settings.",
+        ],
+        ['Hosting', ['The site is hosted by Vercel, which handles technical data such as IP addresses to deliver and protect the site. See ', ext("Vercel's privacy policy", 'https://vercel.com/legal/privacy-policy'), '.']],
+        ['Other websites', 'Links to GitHub, LinkedIn, X and Instagram open those sites, which have their own privacy policies.'],
+        ['Your rights', ['You can ask what I hold about you, and ask me to correct or delete it. E-mail ', mail(), '.']],
+      ],
+    ],
+    [
+      'credits',
+      'Credits',
+      () => [
+        ['Made by', `${ME.fullName}: design, code, the games (Snake and Minefield) and the original artwork, such as the mail and full-screen icons and the sending animation.`],
+        ['Windows XP', 'Interface, sounds, icons and wallpapers © Microsoft Corporation, used in a non-commercial fan tribute. The Bliss wallpaper photograph is by Charles O’Rear.'],
+        ['Technology logos', ['From ', ext('Devicon', 'https://devicon.dev'), ' (MIT License). Each logo is a trademark of its owner.']],
+        [
+          'Open-source software',
+          list(
+            h('span', null, ext('Nodemailer', 'https://nodemailer.com'), ' by Andris Reinman (MIT License) sends the contact form messages.'),
+            h('span', null, ext('esbuild', 'https://esbuild.github.io'), ' by Evan Wallace (MIT License) compresses the site when it is published.')
+          ),
+        ],
+        ['Pictures', 'The cat pictures are popular internet images; all rights belong to their creators.'],
+        ['Fonts', 'The text uses fonts already on your device (Tahoma, Trebuchet MS, Franklin Gothic); none are downloaded.'],
+      ],
+    ],
+  ];
+
+  /** The Help and Support page: all three parts, with links to jump between them. */
+  function legalPage() {
+    const parts = LEGAL.map(([id, title, blocks]) => h('section', { class: 'legal__part', id: 'legal-' + id }, h('h3', null, title), legalSections(blocks())));
+    const jump = (i) => parts[i].scrollIntoView({ block: 'start', behavior: util.reducedMotion() ? 'auto' : 'smooth' });
+    return [
+      h('h2', null, 'Terms and Privacy'),
+      h('p', { class: 'legal__updated' }, `Last updated: ${LEGAL_UPDATED}`),
+      h('p', { class: 'legal__jump' }, LEGAL.map(([, title], i) => [i ? ' · ' : null, h('button', { class: 'xp-link', type: 'button', onClick: () => jump(i) }, title)])),
+      ...parts,
+    ];
+  }
+
   /* ================================================= Help and Support */
 
   apps.register({
@@ -3051,6 +3147,7 @@
         keys: ['Keyboard shortcuts', 'keyboard'],
         secrets: ['Secrets', 'tip'],
         about: ['About this site', 'info'],
+        legal: ['Terms and Privacy', 'certificate'],
       };
 
       const task = (icon, label, action) => h('button', { class: 'hsc__task', type: 'button', onClick: action }, XP.iconImg(icon, 32), h('span', null, label));
@@ -3136,9 +3233,11 @@
         about: () => [
           h('h2', null, 'About this site'),
           h('p', null, `This portfolio was designed and built by ${ME.fullName} as a working Windows XP desktop.`),
-          h('p', null, 'It is plain HTML, CSS and JavaScript, with no frameworks and no build step. Snake and Minefield were written from scratch for this site.'),
+          h('p', null, 'It is plain HTML, CSS and JavaScript, with no frameworks. Snake and Minefield were written from scratch for this site.'),
           h('p', null, 'This is a fan-made tribute and is not affiliated with or endorsed by Microsoft. Windows and Windows XP are trademarks of Microsoft Corporation.'),
+          h('p', null, 'See ', h('button', { class: 'xp-link', type: 'button', onClick: () => go('legal') }, 'Terms and Privacy'), ' for the terms of use, privacy and credits.'),
         ],
+        legal: legalPage,
       };
 
       win.body.append(
