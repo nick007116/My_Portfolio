@@ -108,14 +108,6 @@
 
   const timeDate = (d = new Date()) => `${util.formatTime(d)} ${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 
-  const TECH_EXTRA = { Express: 'express', Bootstrap: 'bootstrap' };
-  function techIcon(name) {
-    const s = ME.skills.find((x) => x.name === name);
-    if (s) return s.iconUrl;
-    if (TECH_EXTRA[name]) return `assets/icons/tech/${TECH_EXTRA[name]}.svg`;
-    return XP.icon('app-window', 24);
-  }
-
   function setWallpaper(id) {
     store.set('wallpaper', id);
     shell.applyWallpaper();
@@ -820,7 +812,6 @@
               links: [
                 one && one.project ? { label: 'View project details', icon: 'properties', action: () => properties(one) } : null,
                 { label: 'See my code on GitHub', icon: social('github').icon, action: () => shell.openUrl(social('github').url) },
-                { label: one && one.project ? `Ask me about ${one.project.name}` : 'Ask me about a project', icon: 'new-mail', action: () => apps.open('mail', { subject: one && one.project ? `About ${one.project.name}` : 'About your projects' }) },
                 resumeLink,
               ],
             });
@@ -1038,6 +1029,7 @@
     render(win, { project: p }) {
       win.setTitle(`${p.name} Properties`);
       win.setIcon(p.icon);
+      // One simple page: what it is, what it does, what it's built with, and its links.
       const tabs = ui.tabs([
         {
           label: 'General',
@@ -1047,37 +1039,23 @@
               h('div', { class: 'hr' }),
               dl([
                 ['Type:', p.category.replace(/s$/, '')],
-                ['Location:', 'C:\\Documents and Settings\\Nikhil\\Desktop\\My Projects'],
-                ['Built with:', p.stack ? `${p.stack} (${p.tech.join(', ')})` : p.tech.join(', ')],
+                ['Description:', p.summary],
+                ['Built with:', p.tech.join(', ')],
               ]),
-              h('div', { class: 'hr' }),
-              dl([['Description:', p.summary]]),
-              h('div', { class: 'hr' }),
-              dl([
-                p.links.length
-                  ? ['Links:', h('div', { class: 'props__links' }, p.links.map((l) => ui.button(l.label, { onClick: () => shell.openUrl(l.url) })))]
-                  : ['Source:', h('span', null, 'Available on request. ', h('button', { class: 'xp-link', type: 'button', onClick: () => apps.open('mail', { subject: `About ${p.name}` }) }, `Ask about ${p.name}`))],
-              ])
-            );
-          },
-        },
-        {
-          label: 'Tech Stack',
-          render(panel) {
-            panel.append(
-              h(
-                'ul',
-                { class: 'tech-list' },
-                p.tech.map((t) => {
-                  const others = ME.projects.filter((q) => q !== p && q.tech.includes(t)).map((q) => q.name);
-                  return h('li', null, h('img', { src: techIcon(t), alt: '' }), h('div', null, t, h('small', null, others.length ? 'Also used in ' + others.join(', ') : 'Used in this project')));
-                })
-              )
+              ...(p.links.length
+                ? [h('div', { class: 'hr' }), dl([['Links:', h('div', { class: 'props__links' }, p.links.map((l) => ui.button(l.label, { onClick: () => shell.openUrl(l.url) })))]])]
+                : [])
             );
           },
         },
       ]);
       win.body.append(h('div', { class: 'props' }, tabs.el), dialogButtons(win).el);
+      // As tall as its content (it's short), unless the screen is smaller.
+      if (win.state !== 'maximized') {
+        win.el.style.height = 'auto';
+        if (win.el.offsetHeight > wm.area().h) win.el.style.height = wm.area().h + 'px';
+        win.center();
+      }
       win.onKey = (e) => {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -2037,23 +2015,37 @@
 
   /* ======================================================= Contact Me */
 
+  /**
+   * A real contact form: messages go to /api/contact (api/contact.js), which
+   * e-mails them to me. The checks here match the server's, so visitors get
+   * clear messages before anything is sent.
+   */
+  const CONTACT_LIMITS = { name: 80, email: 254, subject: 150, message: 5000 };
+  const CONTACT_EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i;
+
   apps.register({
     id: 'mail',
     title: 'Contact Me',
     icon: 'outlook',
     width: 780,
-    height: 500,
+    height: 520,
     minWidth: 320,
-    minHeight: 300,
+    minHeight: 320,
     singleton: true,
     center: true,
     render(win, args) {
       const online = ME.socials.filter((s) => s.url.startsWith('http'));
       const phone = social('phone');
-      const to = h('input', { class: 'xp-input', value: ME.email, readonly: true, id: win.id + '-to' });
-      const subject = h('input', { class: 'xp-input', id: win.id + '-subject', value: args.subject || '' });
-      const body = h('textarea', { class: 'mail__body', 'aria-label': 'Message' });
+      const openedAt = performance.now();
+      const field = (id, props) => h('input', { class: 'xp-input', id: `${win.id}-${id}`, autocomplete: 'off', ...props });
+      const to = field('to', { value: `${ME.fullName} <${ME.email}>`, readonly: true });
+      const name = field('name', { autocomplete: 'name', maxlength: CONTACT_LIMITS.name, placeholder: 'Your name', 'aria-required': 'true' });
+      const email = field('email', { type: 'email', autocomplete: 'email', maxlength: CONTACT_LIMITS.email, placeholder: 'you@example.com', spellcheck: 'false', 'aria-required': 'true' });
+      const subject = field('subject', { maxlength: CONTACT_LIMITS.subject, value: args.subject || '' });
+      const body = h('textarea', { class: 'mail__body', 'aria-label': 'Message', 'aria-required': 'true', maxlength: CONTACT_LIMITS.message, placeholder: 'Write your message here.' });
       body.value = args.body || '';
+      // Hidden from people; spam bots fill it in, and the server then quietly drops the message.
+      const trap = h('input', { class: 'mail__trap', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
 
       const exec = (cmd) => {
         const t = document.activeElement && document.activeElement.matches('input, textarea') ? document.activeElement : body;
@@ -2070,16 +2062,74 @@
         }
       }
 
-      function send() {
-        if (!subject.value.trim() && !body.value.trim()) {
-          dialog.message({ title: 'Contact Me', text: 'Type a subject or a message before sending.', icon: 'warning', parent: win }).then(() => subject.focus());
-          return;
-        }
-        shell.openUrl(`mailto:${ME.email}?subject=${encodeURIComponent(subject.value)}&body=${encodeURIComponent(body.value)}`);
-        win.close(true);
-        dialog.message({ title: 'Contact Me', text: `Your message was passed to your e-mail program.\n\nIf no e-mail program opened, write to ${ME.email}.`, icon: 'info' });
+      /** The first problem with the form, as { field, text }, or null. */
+      function check(d) {
+        if (!d.name) return { field: name, text: 'Please type your name.' };
+        if (d.email.length > CONTACT_LIMITS.email || !CONTACT_EMAIL.test(d.email)) return { field: email, text: 'Please type a valid e-mail address, so I can reply to you.' };
+        if (!d.message) return { field: body, text: 'Please type a message.' };
+        return null;
       }
 
+      const inputs = [name, email, subject, body];
+      let sending = false;
+      function setSending(on) {
+        sending = on;
+        sendBtn.disabled = on;
+        inputs.forEach((i) => (i.readOnly = on));
+        win.setTitle(on ? 'Contact Me - Sending...' : 'Contact Me');
+        document.documentElement.classList.toggle('is-busy', on);
+      }
+
+      async function send() {
+        if (sending) return;
+        const d = {
+          name: name.value.trim(),
+          email: email.value.trim(),
+          subject: subject.value.trim(),
+          message: body.value.trim(),
+          website: trap.value,
+          elapsed: Math.round(performance.now() - openedAt),
+        };
+        const problem = check(d);
+        if (problem) {
+          await dialog.message({ title: 'Contact Me', text: problem.text, icon: 'warning', parent: win });
+          problem.field.focus();
+          return;
+        }
+
+        setSending(true);
+        let result;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 20000);
+          const r = await fetch('api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: ctrl.signal });
+          clearTimeout(timer);
+          const json = await r.json().catch(() => ({}));
+          result = r.ok && json.ok ? { ok: true } : { ok: false, status: r.status, error: json.error };
+        } catch {
+          result = { ok: false, offline: navigator.onLine === false };
+        }
+        setSending(false);
+
+        if (result.ok) {
+          win.close(true);
+          dialog.message({
+            title: 'Message Sent',
+            text: `Thank you, ${d.name.split(' ')[0]}! Your message has been sent.\n\nI'll reply to ${d.email} as soon as I can.`,
+            icon: 'info',
+          });
+          return;
+        }
+        let text;
+        if (result.offline) text = "Your message couldn't be sent because this computer isn't connected to the Internet.\n\nCheck your connection and try again.";
+        else if ((result.status === 400 || result.status === 429) && result.error) text = result.error;
+        else text = `Your message couldn't be sent right now.\n\nPlease try again in a few minutes, or write to me at ${ME.email}.`;
+        await dialog.message({ title: 'Contact Me', text, icon: result.status === 400 ? 'warning' : 'error', parent: win });
+        (result.status === 400 ? inputs.find((i) => !i.value.trim()) || body : body).focus();
+      }
+
+      const sendBtn = tbBtn('send-mail', 'Send', send);
+      sendBtn.classList.add('tb-btn--primary');
       const copyBtn = tbBtn('copy', 'Copy E-mail Address', () => copyAddress(copyBtn), { small: true });
       const side = pane([
         {
@@ -2093,6 +2143,7 @@
         { title: 'Find Me Online', links: online.map((s) => ({ label: `${s.label}: ${s.handle}`, icon: s.icon, action: () => shell.openUrl(s.url) })) },
       ]);
 
+      const row = (label, input, icon) => [h('label', { for: input.id }, icon ? XP.iconImg(icon, 16) : null, label), input];
       win.body.append(
         menu.bar([
           { label: 'File', items: [{ label: 'Send Message', shortcut: 'Ctrl+Enter', action: send }, '-', { label: 'Close', action: () => win.close() }] },
@@ -2108,18 +2159,7 @@
           },
           { label: 'Help', items: [{ label: 'Help and Support Center', icon: 'help', action: () => apps.open('help') }] },
         ]),
-        h(
-          'div',
-          { class: 'app-toolbar', role: 'toolbar', 'aria-label': 'Message toolbar' },
-          tbBtn('send-mail', 'Send', send),
-          tbSep(),
-          tbBtn('cut', 'Cut', () => exec('cut'), { small: true, showLabel: false }),
-          tbBtn('copy', 'Copy', () => exec('copy'), { small: true, showLabel: false }),
-          tbBtn('paste', 'Paste', () => exec('paste'), { small: true, showLabel: false }),
-          tbBtn('undo', 'Undo', () => exec('undo'), { small: true, showLabel: false }),
-          tbSep(),
-          copyBtn
-        ),
+        h('div', { class: 'app-toolbar', role: 'toolbar', 'aria-label': 'Message toolbar' }, sendBtn, tbSep(), copyBtn),
         h(
           'div',
           { class: 'ex-main' },
@@ -2127,14 +2167,7 @@
           h(
             'div',
             { class: 'mail__main' },
-            h(
-              'div',
-              { class: 'mail__fields' },
-              h('label', { for: to.id }, XP.iconImg('email', 16), 'To:'),
-              to,
-              h('label', { for: subject.id }, 'Subject:'),
-              subject
-            ),
+            h('div', { class: 'mail__fields' }, row('To:', to, 'email'), row('Your name:', name), row('Your e-mail:', email), row('Subject:', subject), trap),
             body,
             h(
               'div',
@@ -2152,7 +2185,11 @@
           send();
         }
       };
-      (subject.value ? body : subject).focus();
+      win.beforeClose = () => {
+        document.documentElement.classList.remove('is-busy');
+        return true;
+      };
+      name.focus();
       if (body.value) body.setSelectionRange(body.value.length, body.value.length);
     },
     reopen(win, args) {

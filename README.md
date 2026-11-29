@@ -68,6 +68,29 @@ Other details:
 
 To regenerate the wallpapers (WebP + AVIF + previews): `python tools/build_assets.py --wallpapers`.
 
+## Contact form (real e-mail)
+
+Contact Me sends messages to `/api/contact` (`api/contact.js`), a Vercel Function that e-mails
+them to you with Nodemailer through Gmail. It's free, and Gmail allows about 500 messages a day.
+
+| Variable | Value |
+| --- | --- |
+| `GMAIL_USER` | The Gmail address that sends the messages |
+| `GMAIL_APP_PASSWORD` | A Google **App password** for that account (not your normal password). Turn on 2-Step Verification, then create one at https://myaccount.google.com/apppasswords |
+| `CONTACT_TO` | Optional: where messages arrive (defaults to `GMAIL_USER`) |
+
+- **Local:** copy `.env.example` to `.env.local` and fill it in. Then run `npm install` and
+  `npm run dev`, and open http://localhost:3000. `.env.local` is git-ignored.
+- **Production:** in Vercel, open the project, then Settings > Environment Variables. Add the
+  three variables for Production (and Preview), then redeploy, because new variables only apply
+  to new deployments.
+
+Security: the password only exists on the server. Only this site can call the function. Every
+field is checked again on the server (lengths, a valid e-mail address, no line breaks in headers).
+Mail is plain text with the visitor only in Reply-To. Spam bots are filtered by a hidden field and
+a typing-time check, each visitor can send 5 messages per 10 minutes, and errors never show server
+details.
+
 ## Visitors' files
 
 Visitors can save text files from Notepad (Desktop or C:\), delete things to the Recycle Bin,

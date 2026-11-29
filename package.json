@@ -3,7 +3,11 @@
   "private": true,
   "description": "Urranki Nikhil's portfolio as a working Windows XP desktop. Plain HTML/CSS/JS; the build only minifies and caches.",
   "scripts": {
+    "dev": "node tools/dev.mjs",
     "build": "node tools/build.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.1"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

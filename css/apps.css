@@ -1002,34 +1002,6 @@
   gap: 6px;
 }
 
-.tech-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tech-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px;
-  border-bottom: 1px solid #eeede5;
-}
-
-.tech-list img {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-
-.tech-list small {
-  display: block;
-  color: #777;
-}
-
 /* --------------------------------------------- add or remove programs */
 
 .arp {
@@ -1280,6 +1252,20 @@
 
 .mail__fields .xp-input {
   width: 100%;
+}
+
+.mail__fields .xp-input::placeholder,
+.mail__body::placeholder {
+  color: #9a9a9a;
+}
+
+/* Spam-bot trap: off-screen for people, still "fillable" for bots. */
+.mail__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 .mail__body {
@@ -1991,6 +1977,10 @@
   }
   .tb-btn__label {
     display: none;
+  }
+  /* A form's main action keeps its word (e.g. Contact Me's "Send"). */
+  .tb-btn--primary .tb-btn__label {
+    display: inline;
   }
 }
 

@@ -1,2 +1,8 @@
 node_modules/
 dist/
+
+# Secrets: never commit real environment files (the template .env.example is fine).
+.env
+.env.*
+!.env.example
+.vercel/
