@@ -3,7 +3,7 @@
  *
  * Serves the site straight from the source files (no build) and runs
  * /api/contact with the same code Vercel uses, reading its settings from
- * .env.local (copy .env.example to .env.local and fill it in).
+ * .env.local (GMAIL_USER, GMAIL_APP_PASSWORD, CONTACT_TO; one NAME=value per line).
  */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';

@@ -79,7 +79,7 @@ them to you with Nodemailer through Gmail. It's free, and Gmail allows about 500
 | `GMAIL_APP_PASSWORD` | A Google **App password** for that account (not your normal password). Turn on 2-Step Verification, then create one at https://myaccount.google.com/apppasswords |
 | `CONTACT_TO` | Optional: where messages arrive (defaults to `GMAIL_USER`) |
 
-- **Local:** copy `.env.example` to `.env.local` and fill it in. Then run `npm install` and
+- **Local:** create a file named `.env.local` with those three lines (`NAME=value`). Then run `npm install` and
   `npm run dev`, and open http://localhost:3000. `.env.local` is git-ignored.
 - **Production:** in Vercel, open the project, then Settings > Environment Variables. Add the
   three variables for Production (and Preview), then redeploy, because new variables only apply

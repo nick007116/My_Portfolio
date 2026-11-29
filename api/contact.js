@@ -3,7 +3,7 @@
  * and they're e-mailed to you with Nodemailer through Gmail (free; Gmail
  * allows about 500 messages a day).
  *
- * Environment variables (see .env.example):
+ * Environment variables (.env.local locally, Vercel settings in production):
  *   GMAIL_USER          the Gmail address that sends the mail
  *   GMAIL_APP_PASSWORD  a Google "App password" for that account (not your normal password)
  *   CONTACT_TO          where messages arrive (optional; defaults to GMAIL_USER)
