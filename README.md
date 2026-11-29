@@ -86,6 +86,18 @@ The Windows XP sound scheme lives in `assets/sounds/` as MP3s (≈190 KB for all
 the original WAVs in `sources/sounds/` by `python tools/build_sounds.py`. See
 [`assets/sounds/README.md`](assets/sounds/README.md) for which file plays when.
 
+**Timing rule: a sound starts exactly with what it belongs to, or not at all.**
+
+- The everyday sounds (≈34 KB) are fetched and decoded during boot on every connection; log on/off,
+  shut down and the rest once the desktop is idle. The audio device opens on the first click, tap
+  or key press, so the first sound is instant.
+- The startup/log-on sound starts in the same frame as the desktop appears. Log off and shut down
+  start their sound in the same frame as their first screen, and the next screen waits until it
+  has finished.
+- If a sound isn't ready in time it is skipped, never played late. Browsers only allow sound after
+  the visitor's first click or key press, so a visitor who hasn't clicked yet sees the desktop
+  appear silently. Their first click is answered by its own sound.
+
 ## Layout
 
 | Path | What |

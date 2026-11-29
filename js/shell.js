@@ -32,7 +32,7 @@
   };
 
   const params = new URLSearchParams(location.search);
-  const session = { user: null, booted: false, desktopReady: false, pendingEgg: null, pendingChime: null, loggedOnBefore: false };
+  const session = { user: null, booted: false, desktopReady: false, pendingEgg: null, loggedOnBefore: false };
 
   wm.mount(els.windows);
 
@@ -298,24 +298,6 @@
     });
   });
 
-  /** Browsers only allow sound once the visitor has clicked or pressed a key on the page. */
-  const canPlaySound = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
-
-  /**
-   * A log-on chime the browser didn't allow yet plays on the visitor's first
-   * click or key press, as long as that comes soon after the desktop appears.
-   */
-  function chimeOnFirstInput(name) {
-    const until = Date.now() + 15000;
-    const go = () => {
-      removeEventListener('pointerup', go, true);
-      removeEventListener('keydown', go, true);
-      if (Date.now() < until) sound.play(name);
-    };
-    addEventListener('pointerup', go, true);
-    addEventListener('keydown', go, true);
-  }
-
   $('#welcome-power').addEventListener('click', () => {
     sound.unlock();
     turnOff({ fromWelcome: true });
@@ -337,8 +319,6 @@
     }
     welcomeMessage('welcome');
     const chime = session.loggedOnBefore ? 'logon' : 'startup';
-    if (canPlaySound()) sound.play(chime);
-    else session.pendingChime = chime;
     session.loggedOnBefore = true;
     const pause = sleep(quick ? 200 : 800);
     const loaded = await desktopApps().then(() => true, () => false);
@@ -355,7 +335,12 @@
     els.welcome.classList.add('is-curtain');
     showDesktop(!resume, true);
     await pause;
+    // Like XP, the log-on sound starts as the desktop appears: same frame, never
+    // after it. If it will be heard, wait (at most 2.5 s) until it's decoded; if
+    // it still isn't ready, the desktop appears without it rather than out of sync.
+    const withChime = sound.canPlay() && (await sound.ready(chime, 2500));
     await new Promise((r) => requestAnimationFrame(() => r()));
+    if (withChime) sound.play(chime);
     els.welcome.hidden = true;
     els.welcome.classList.remove('is-curtain');
     welcomeMessage(null);
@@ -1373,9 +1358,29 @@
     showWelcome();
   }
 
+  /**
+   * An exit sound, prepared so it can start in the same frame as its screen
+   * change. It was fetched when the dialog opened, so this normally doesn't
+   * wait at all; if it isn't ready within a second, the exit goes ahead
+   * silently rather than out of sync. start() returns when the sound will
+   * have finished (ms timestamp, 0 if silent).
+   */
+  async function exitSound(name) {
+    const ok = sound.canPlay() && (await sound.ready(name, 1000));
+    return {
+      start() {
+        if (!ok) return 0;
+        sound.play(name);
+        return performance.now() + sound.duration(name) * 1000;
+      },
+    };
+  }
+  const untilAtLeast = (ms, end) => sleep(Math.max(ms, end + 150 - performance.now()));
+
   async function logOff() {
-    sound.play('logoff');
+    const exit = await exitSound('logoff');
     await sleep(500);
+    const soundEnds = exit.start();
     leaveDesktop();
     els.welcome.hidden = false;
     welcomeMessage('Logging off...', true);
@@ -1384,13 +1389,14 @@
     wm.closeAll();
     session.desktopReady = false;
     session.user = null;
-    await sleep(900);
+    await untilAtLeast(900, soundEnds); // the Welcome screen returns once the sound has finished
     showWelcome();
   }
 
   async function turnOff({ restart = false, fromWelcome = false } = {}) {
-    sound.play('shutdown');
+    const exit = await exitSound('shutdown');
     await sleep(fromWelcome ? 100 : 600);
+    const soundEnds = exit.start();
     leaveDesktop();
     els.welcome.hidden = false;
     welcomeMessage('Saving your settings...', true);
@@ -1399,7 +1405,7 @@
     session.user = null;
     await sleep(1100);
     welcomeMessage('Windows is shutting down...', true);
-    await sleep(1300);
+    await untilAtLeast(1300, soundEnds); // like XP, the screen goes dark once the sound has finished
     els.welcome.hidden = true;
     welcomeMessage(null);
     if (restart) {
@@ -1767,15 +1773,11 @@
       els.desktop.classList.add('is-entering');
       setTimeout(() => els.desktop.classList.remove('is-entering'), 500);
     }
-    sound.prefetchCommon();
+    sound.prefetchLater();
     if (fresh) afterLogon();
   }
 
   function afterLogon() {
-    if (session.pendingChime) {
-      chimeOnFirstInput(session.pendingChime);
-      session.pendingChime = null;
-    }
     // ?open= only opens this portfolio's own windows and folders, never a web
     // address, so nobody can craft a link that uses this site to send visitors elsewhere.
     const open = params.get('open');
@@ -1966,6 +1968,7 @@
   async function start() {
     registerServiceWorker();
     desktopApps().catch(() => {});
+    sound.prefetchCommon(); // low priority, behind the code: ready long before the first click
     if (params.get('boot') === '0') {
       hideAllScreens();
       session.user = 'nikhil';

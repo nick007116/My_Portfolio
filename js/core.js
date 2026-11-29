@@ -242,10 +242,18 @@
     plugIn: 'xp-hardware-insert.mp3',
     unplug: 'xp-hardware-remove.mp3',
   };
-  /** Small sounds used constantly; fetched in the background once the desktop is idle. */
+  /**
+   * Sound timing rule: a sound starts exactly with what it belongs to, or not
+   * at all. Nothing plays late. So:
+   *  - the small everyday sounds (≈34 KB) are fetched and decoded during boot,
+   *    on every connection, and the rest once the desktop is idle;
+   *  - log on, log off and shut down wait (briefly) for their sound with
+   *    sound.ready() and start it in the same frame as the screen change;
+   *  - a sound that still isn't ready gets PATIENCE ms at most, then is skipped.
+   */
   const SOUND_COMMON = ['open', 'close', 'minimize', 'restore', 'click', 'menu', 'error', 'warning', 'info', 'ding', 'notify'];
-  /** How long (ms) after being asked for a sound may still start. Clicks must be instant; cues can wait. */
-  const SOUND_PATIENCE = { startup: 4000, logon: 4000, logoff: 2500, shutdown: 2500, egg: 2500, plugIn: 1500, recycle: 1200 };
+  const SOUND_LATER = ['logon', 'logoff', 'shutdown', 'egg', 'recycle', 'plugIn', 'unplug'];
+  const PATIENCE = 150;
 
   const sound = (() => {
     let ctx = null;
@@ -259,12 +267,18 @@
     const pending = new Map(); // file -> Promise<{ buffer, offset } | HTMLAudioElement | null>
     const loaded = new Map(); // file -> { buffer, offset } | HTMLAudioElement
 
-    /** Browsers only allow audio after the visitor has interacted with the page. */
-    const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    /**
+     * Browsers only allow audio after the visitor has clicked, tapped or pressed
+     * a key on the page (or, in some browsers, when autoplay is allowed for the site).
+     */
+    const allowed = () =>
+      !navigator.userActivation ||
+      navigator.userActivation.hasBeenActive ||
+      (typeof navigator.getAutoplayPolicy === 'function' && navigator.getAutoplayPolicy('audiocontext') === 'allowed');
 
-    /** The playback context. Created on first use after the visitor's first click or key press. */
+    /** The playback context, created on the first click, tap or key press. */
     function ensure() {
-      if (!activated()) return null;
+      if (!allowed()) return null;
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -272,17 +286,33 @@
         master = ctx.createGain();
         master.connect(ctx.destination);
         applyVolume();
+        // A one-sample silent sound: older iPhones only unlock audio once something has played.
+        const blip = ctx.createBufferSource();
+        blip.buffer = ctx.createBuffer(1, 1, 22050);
+        blip.connect(ctx.destination);
+        blip.start(0);
       }
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
       return ctx;
     }
     function applyVolume() {
       if (master) master.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.015);
     }
 
+    // Open the audio device on the visitor's very first click, tap or key press,
+    // so the first sound they trigger starts instantly instead of after the
+    // device spins up. (Touch only counts as a gesture when the finger lifts.)
+    const WARM_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'keydown'];
+    function warm() {
+      const c = ensure();
+      if (c && c.state === 'running') WARM_EVENTS.forEach((t) => removeEventListener(t, warm, true));
+    }
+    WARM_EVENTS.forEach((t) => addEventListener(t, warm, true));
+
     /** Decode without opening an audio device (no autoplay warnings before the first click). */
     function decode(data) {
       if (!decoder) {
+        // The XP sounds are all 22,050 Hz, so decoding at that rate loses nothing.
         const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
         decoder = OAC ? new OAC(1, 1, 22050) : ensure();
       }
@@ -321,7 +351,7 @@
       });
     }
 
-    /** Fetch one event's sound (once). Resolves to the decoded sound, or null. */
+    /** Fetch and decode one event's sound (once). Resolves to the decoded sound, or null. */
     function load(name) {
       const file = SOUND_FILES[name];
       if (!file) return Promise.resolve(null);
@@ -329,6 +359,7 @@
         const url = SOUND_DIR + file;
         const p = (location.protocol === 'file:' ? fetchElement(url) : fetchBuffer(url)).then((v) => {
           if (v) loaded.set(file, v);
+          else pending.delete(file); // let a later attempt retry
           return v;
         });
         pending.set(file, p);
@@ -338,20 +369,42 @@
 
     const quiet = () => muted || scheme === 'none';
 
-    /** Warm up a few sounds that are about to be needed (skipped when sound is off). */
+    /** Will a sound be heard if it's played right now? */
+    const canPlay = () => !quiet() && allowed() && !!(window.AudioContext || window.webkitAudioContext || location.protocol === 'file:');
+
+    /** Resolves true once `name` is decoded and can start instantly; false after `timeout` ms. */
+    function ready(name, timeout = 1000) {
+      const file = SOUND_FILES[name];
+      if (!file) return Promise.resolve(false);
+      if (loaded.has(file)) return Promise.resolve(true);
+      return Promise.race([load(name).then(Boolean), new Promise((r) => setTimeout(() => r(false), timeout))]);
+    }
+
+    /** Length in seconds of a decoded sound's audible part (0 if not loaded). */
+    function duration(name) {
+      const v = loaded.get(SOUND_FILES[name]);
+      if (!v) return 0;
+      return v.buffer ? v.buffer.duration - v.offset : v.duration || 0;
+    }
+
+    /** Fetch a few sounds that are about to be needed (skipped when sound is off). */
     function prefetch(...names) {
       if (quiet()) return;
       names.forEach(load);
     }
 
-    /** Once the desktop is idle, fetch the small everyday sounds, unless the connection is slow. */
+    /** During boot: the small everyday sounds, so clicks and windows are never silent or late. */
     function prefetchCommon() {
-      if (quiet() || slowConnection()) return;
-      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-      idle(() => SOUND_COMMON.forEach(load), { timeout: 5000 });
+      prefetch(...SOUND_COMMON);
     }
 
-    function start(v, name) {
+    /** Once the desktop is idle: log on/off, shut down and the rest. */
+    function prefetchLater() {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+      idle(() => prefetch(...SOUND_LATER), { timeout: 4000 });
+    }
+
+    function start(v) {
       if (v.buffer) {
         const c = ensure();
         if (!c) return;
@@ -371,11 +424,11 @@
       const file = SOUND_FILES[name];
       if (!file || !ensure()) return; // also resumes audio inside the gesture that triggered it
       const ready = loaded.get(file);
-      if (ready) return start(ready, name);
-      // Not downloaded yet: fetch it, and play only if it arrives while still relevant.
+      if (ready) return start(ready);
+      // Not decoded yet: play only if it's ready almost at once; a late sound is worse than none.
       const asked = performance.now();
-      const patience = opts.force ? 8000 : SOUND_PATIENCE[name] ?? 400;
-      load(name).then((v) => v && performance.now() - asked <= patience && start(v, name));
+      const patience = opts.force ? 8000 : PATIENCE;
+      load(name).then((v) => v && performance.now() - asked <= patience && start(v));
     }
 
     // ---- small synth helpers for in-game cues (Minefield, Snake) ----
@@ -448,8 +501,12 @@
     return {
       play,
       load,
+      ready,
+      duration,
+      canPlay,
       prefetch,
       prefetchCommon,
+      prefetchLater,
       tone,
       noise,
       midi,
@@ -1498,7 +1555,8 @@
         if (!def) return false;
         found.add(id);
         store.set('eggs', [...found]);
-        setTimeout(() => {
+        // The "tada" and its balloon appear together: wait (briefly) for the sound if it will be heard.
+        Promise.all([sleep(500), sound.canPlay() ? sound.ready('egg', 1200) : null]).then(() => {
           sound.play('egg');
           balloon({
             title: `Secret found! (${api.count()} of ${api.total()})`,
@@ -1507,7 +1565,7 @@
             sound: false,
             onClick: () => apps.open('help', { page: 'secrets' }),
           });
-        }, 500);
+        });
         bus.emit('egg', def);
         return true;
       },
