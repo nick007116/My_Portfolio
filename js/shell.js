@@ -238,6 +238,7 @@
     // The startup sound starts with "welcome", never after it: if it will be
     // heard and hasn't finished downloading yet, the boot screen stays a moment
     // longer (at most 2.5 s; after that "welcome" goes ahead without it).
+    await sound.probeAutoplay(); // started with the page; long finished by now
     if (sound.canPlay()) await sound.ready(session.loggedOnBefore ? 'logon' : 'startup', 2500);
 
     removeEventListener('keydown', onSkip);
@@ -331,10 +332,19 @@
     const withChime = sound.canPlay() && (await sound.ready(chime, 2500));
     welcomeMessage('welcome');
     if (withChime) sound.play(chime);
+    // Not allowed yet (no click so far): a click, tap or key press while
+    // "welcome" is still on screen starts it right then.
+    const chimeOnInput = () => {
+      stopListening();
+      if (!els.welcome.hidden && sound.canPlay()) sound.play(chime);
+    };
+    const stopListening = () => ['pointerup', 'keydown'].forEach((t) => removeEventListener(t, chimeOnInput, true));
+    if (!withChime) ['pointerup', 'keydown'].forEach((t) => addEventListener(t, chimeOnInput, true));
     session.loggedOnBefore = true;
     const pause = sleep(quick ? 200 : 800);
     const loaded = await desktopApps().then(() => true, () => false);
     if (!loaded) {
+      stopListening();
       welcomeMessage('Windows could not load your settings. Check your Internet connection, then click your user name to try again.', true);
       await sleep(3500);
       showWelcome();
@@ -348,6 +358,7 @@
     showDesktop(!resume, true);
     await pause;
     await new Promise((r) => requestAnimationFrame(() => r()));
+    stopListening();
     els.welcome.hidden = true;
     els.welcome.classList.remove('is-curtain');
     welcomeMessage(null);
@@ -1988,6 +1999,7 @@
   }
 
   async function start() {
+    sound.probeAutoplay(); // may the startup sound play without a click? (answer ready long before "welcome")
     registerServiceWorker();
     desktopApps().catch(() => {});
     sound.prefetchCommon(); // low priority, behind the code: ready long before the first click

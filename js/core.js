@@ -271,22 +271,62 @@
      * Browsers only allow audio after the visitor has clicked, tapped or pressed
      * a key on the page (or, in some browsers, when autoplay is allowed for the site).
      */
+    let autoplayOK = false; // set by probeAutoplay() when the browser lets audio start on its own
     const allowed = () =>
+      autoplayOK ||
       !navigator.userActivation ||
       navigator.userActivation.hasBeenActive ||
       (typeof navigator.getAutoplayPolicy === 'function' && navigator.getAutoplayPolicy('audiocontext') === 'allowed');
 
+    /**
+     * Some browsers allow sound before any click: Chrome and Edge after the
+     * visitor has clicked on this site earlier in the same tab (a reload, or
+     * coming back from another page of it) or on sites where they often play
+     * sound; Firefox when the visitor allows autoplay. Starting the audio
+     * device once during boot shows whether this browser allows it right now.
+     * Resolves true if sounds can play without waiting for a click.
+     */
+    let probing = null;
+    function probeAutoplay() {
+      if (allowed()) return Promise.resolve(true);
+      if (probing) return probing;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || quiet()) return Promise.resolve(false);
+      probing = (async () => {
+        try {
+          ctx = ctx || new AC();
+          if (!master) {
+            master = ctx.createGain();
+            master.connect(ctx.destination);
+            applyVolume();
+          }
+          if (ctx.state !== 'running') await Promise.race([ctx.resume(), sleep(300)]);
+          autoplayOK = ctx.state === 'running';
+        } catch {
+          autoplayOK = false;
+        }
+        return autoplayOK;
+      })();
+      return probing;
+    }
+
     /** The playback context, created on the first click, tap or key press. */
+    let blipped = false;
     function ensure() {
       if (!allowed()) return null;
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         ctx = new AC();
+      }
+      if (!master) {
         master = ctx.createGain();
         master.connect(ctx.destination);
         applyVolume();
+      }
+      if (!blipped) {
         // A one-sample silent sound: older iPhones only unlock audio once something has played.
+        blipped = true;
         const blip = ctx.createBufferSource();
         blip.buffer = ctx.createBuffer(1, 1, 22050);
         blip.connect(ctx.destination);
@@ -504,6 +544,7 @@
       ready,
       duration,
       canPlay,
+      probeAutoplay,
       prefetch,
       prefetchCommon,
       prefetchLater,
