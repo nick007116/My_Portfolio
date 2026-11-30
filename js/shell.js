@@ -353,9 +353,9 @@
       return;
     }
 
-    // Build the desktop (and a first visit's About Me) behind the "welcome"
-    // screen while it's up anyway: the first layout of fonts and windows is the
-    // slowest work on a phone, and this way it's done before anything is shown.
+    // Build the desktop behind the "welcome" screen while it's up anyway: the
+    // first layout of fonts and icons is the slowest work on a phone, and this
+    // way it's done before anything is shown.
     els.welcome.classList.add('is-curtain');
     showDesktop(!resume, true);
     await pause;
@@ -1764,17 +1764,6 @@
     session.desktopReady = true;
     desktop.focusFirst();
     lastInput = Date.now();
-    // A first visit opens About Me. Behind the curtain it opens straight away
-    // (silently, since the log-on chime is playing); otherwise once the desktop has
-    // faded in and the browser is idle, so it never stutters.
-    if (fresh && !params.get('open') && !store.get('visited', false)) {
-      store.set('visited', true);
-      if (curtain) apps.open('about', { silent: true });
-      else {
-        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
-        setTimeout(() => idle(() => apps.open('about'), { timeout: 600 }), 500);
-      }
-    }
     if (!curtain) revealDesktop(fresh);
   }
 
@@ -1810,11 +1799,13 @@
   /**
    * The first balloons of a visit, each pointing at the tray icon it belongs
    * to: the welcome (with full screen, where the browser allows it), then the
-   * hidden secrets.
+   * hidden secrets. Desktop only: on a phone or tablet they cover too much of
+   * a small screen, and the tray icons are still there to tap.
    */
   function welcomeBalloons() {
-    const verb = isTouch() ? 'Tap' : 'Click';
-    const howTo = isTouch() ? 'Tap an icon on the desktop to open it, or tap start.' : 'Double-click an icon on the desktop to open it, or click start.';
+    if (isTouch()) return;
+    const verb = 'Click';
+    const howTo = 'Double-click an icon on the desktop to open it, or click start.';
     const title = `Welcome to ${ME.fullName}'s portfolio`;
     const secretsText = `${eggs.total()} secrets are hidden on this computer. ${verb} here to see them.`;
     const showSecrets = () => apps.open('help', { page: 'secrets' });

@@ -44,8 +44,8 @@ What a first visit downloads, in order (≈200 KB to a fully drawn desktop; repe
 1. **Boot screen**: `index.html` with its CSS inline and the 9 KB logo (preloaded from `<head>`).
 2. **Welcome**: one minified script (≈29 KB). Then, at high priority, the windows' code; at low
    priority, the desktop icons, the wallpaper and the startup sound.
-3. **Desktop**: the desktop is drawn **behind the "welcome" screen**, including the About Me window
-   on a first visit, so it appears complete with no first-layout stutter. One account and no
+3. **Desktop**: the desktop is drawn **behind the "welcome" screen**, so it appears complete with
+   no first-layout stutter. One account and no
    password means it logs straight on after booting, like real XP, with no name to click.
 4. **On demand**: each window's images when it opens, the games the first time they're played,
    other sounds when needed (small ones fetched once the page is idle, skipped on slow connections).
@@ -63,9 +63,10 @@ Other details:
   startup sound plays (with "welcome") for visitors who click, tap or press a key during boot;
   for everyone else the start is silent and their first click gets its own sound.
 
-- **Full screen**: the monitor icon in the tray (and the welcome balloon on a visit's first log
-  on) hides the browser's tabs and address bar, like Internet Explorer's View > Full Screen (F11)
-  on XP. Esc leaves it. Not offered on iPhones, where Safari doesn't allow it.
+- **Full screen**: the monitor icon in the tray (and, on a computer, the welcome balloon on a
+  visit's first log on) hides the browser's tabs and address bar, like Internet Explorer's View >
+  Full Screen (F11) on XP. Esc leaves it. Not offered on iPhones, where Safari doesn't allow it.
+  The welcome and hidden-secrets balloons are skipped on phones and tablets.
 
 To regenerate the wallpapers (WebP + AVIF + previews): `python tools/build_assets.py --wallpapers`.
 
